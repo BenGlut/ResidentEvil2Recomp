@@ -52,6 +52,20 @@ being played once holding UP changes it. The two programs differ by `0x68` for t
 the title menu, "new game", the narration and movies, then Leon and Claire walking in the first street. No unknown dispatch,
 no sound underrun. This is a scripted start, not a played game, and it says nothing about speed.
 
+## Measures
+
+First street, standing, ten seconds, both discs alike (2026-12-26, Mac mini M4, no window, the program of `build.sh measure`,
+`tools/run/measure_street.py`):
+
+- **One step for two VBlanks**: the pads are read, the task scheduler sleeps and a picture is shown 25 times a second (PAL, 50 VBlanks).
+- **Pictures:** 320 x 240, 15 bits, two buffers swapped each step. The room is a flat picture, the characters are 3D.
+- **3D:** about 1 980 vertices go through the GTE per step: a 16:9 view has geometry to widen only for the characters; the background
+  is a 4:3 picture.
+- **Textures:** one image upload (`LoadImage`) every VBlank, 50 a second, in this street (the flames move). `DrawOTag` and
+  `PutDispEnv` of the library are not called there: the game sends its drawing lists itself.
+- **Host:** 24.9 pictures a second shown, median 40.1 ms, 99th percentile 47 ms, one late picture in ten seconds. A machine that
+  renders nothing on a screen: this says nothing about a real window.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4381. The disc is read from `ISO/`, which git ignores.
@@ -62,4 +76,6 @@ tools/heavy_lock.sh re2-gen tools/run/generate.sh
 tools/heavy_lock.sh re2-build tools/run/build.sh
 tools/heavy_lock.sh re2-first tools/run/run.sh build-release tools/run/first_run.py
 tools/heavy_lock.sh re2-route tools/run/route.sh first_room.py     # both discs: new game, the first street, a few steps
+tools/heavy_lock.sh re2-build tools/run/build.sh measure           # the counting program, in build-measure/ (DISC=2 too)
+DIR=build-measure tools/heavy_lock.sh re2-route tools/run/route.sh measure_street.py
 ```
