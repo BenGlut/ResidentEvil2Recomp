@@ -7,13 +7,37 @@
 - 2 tracks, 1 of them CD audio.
 - Track 1: 626,706,864 bytes, MD5 9ae727ed4084c15ca4710ae0eff8bd0b, SHA-1 d4ffdfea6fd637ebb493bfa2d599b9d43525384c, CRC-32 f74663fe.
 - Serial SLES-00973, volume SLES_00973. Program SLES_009.73: load 0x80010000, entry 0x80073EE8, size 0xF0800.
+- Disc 2 (Claire): disc-facts-2.json; serial SLES-10973, track 1 MD5 832511cd18cc53a4637796885ec509f5, 632,495,136 bytes.
+
+## Two programs
+
+Read on 2026-12-26 from both discs (France). Disc 1 (SLES-00973, `SLES_009.73`) is Leon's: its folder is `PL0`. Disc 2 (SLES-10973, `SLES_109.73`)
+is Claire's: `PL1`. Each program: 987,136 bytes, load 0x80010000, entry 0x80073EE8 / 0x80073ECC. 498,331 bytes differ; the thirteen parts of
+`COMMON/BIN` load at the same addresses on both, but every one of them differs. So an address found on one disc is looked for on the other by
+its code. The disc is chosen at the start, like a second game: the two share their save (both programs use `BESLES-00973`).
 
 ## Code
 
-To be studied: other code files (`tools/study/scan_code.py`), overlays and their load addresses, frame step, pads.
+- `COMMON/BIN/*.BIN`, raw code, loaded by the program over its free memory (its table of addresses: 0x80010520): TITLE and DIEDEMO at 0x80190000,
+  STAGE1 to 7 and ENDING at 0x8011A000, OPENING, MEM_CARD and CONFIG at 0x801BF218.
+- Enemy code in `PL*/PLD/CDEMD0.EMS` (Claire: `CDEMD1.EMS`), addressed by {sector, size} tables of the program: two slots, 0x80100000 and
+  0x8010D000. 0x80100000 is under the end of the program (0x80100800; only zeros there), so `[runtime] overlay_region_floor = "0x100000"`.
+- `tools/study/make_overlay_recipe.py 1|2` writes `aot/overlays.json` / `aot/overlays-disc2.json`: 60 parts each, checked against the disc by
+  `aot_overlay_pipeline.py extract` ("Verified 60 images / 60 recipes"). Compiled ahead on the player's computer: not yet seen.
+- `tools/study/scan_code.py` sees code in no other file (compressed code would not be seen).
 
-- Overlays known ahead go in `aot/overlays.json` (psxrecomp docs/AOT_SHARDING.md); the build takes it when it is there.
-- When one loads below 0x80100800, the end of the program, `[runtime] overlay_region_floor` in `game.toml` has to be lowered to its address.
+## Disc facts that decide the port
+
+- **Copy protection: none found.** (1) Volumes made on 1998-03-16; the first LibCrypt game known to the Redump wiki is of October 1998.
+  (2) Neither serial is in the framework's list of LibCrypt serials (`tools/disc_companion.py`). (3) Read in both programs and the thirteen
+  parts: the only `CdlGetlocP` (program, 0x80012AFC) turns the position into a sector number and compares it with the end of the sound being
+  streamed; nothing writes the breakpoint registers of the processor. Still to do: play far without any subchannel file.
+- **Video:** PAL program. No instruction reads the BIOS region letter (no address 0xBFC7/0xBFC8 built). Rate at the title: not yet measured.
+- **Movies:** `.STR`, 320x160 (VIRGIN 320x240), MDEC with XA sound, 15 pictures a second (10 sectors a picture).
+- **Music:** sequenced (`COMMON/SOUND/BGM`, `VB`) and XA (`PL*/VOICE`); the CD audio track 2 is silent from end to end.
+- **Saves:** memory card, `BESLES-00973` from both discs.
+- **Languages:** French only.
+- **Pads:** digital and analog to be read; one player.
 
 ## Commands
 

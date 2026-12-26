@@ -1,0 +1,687 @@
+{
+ "schema": "psxrecomp AOT methods v1",
+ "game_id": "SLES-10973",
+ "_comment": [
+  "Resident Evil 2 PAL (France) disc 2 (SLES-10973). Thirteen parts of COMMON/BIN at the addresses of the program's own table,",
+  "and the enemy code of CDEMD*.EMS in its two slots. Listed up to the end of their code: data follows it.",
+  "Written by tools/study/make_overlay_recipe.py."
+ ],
+ "disc_hashes": {
+  "sha256": "7b1ea701e16e64d8db3fc75711d7af565e4c83643634998fc822a30cffe35427"
+ },
+ "static_output": "generated-disc2/overlays_static.c",
+ "expected_records": 60,
+ "checks": [
+  {
+   "method": "words",
+   "file": "SLES_109.73",
+   "file_offset": "0x800",
+   "base": "0x80010000",
+   "values": {
+    "0x80010520": "0x80190000",
+    "0x80010524": "0x80190000",
+    "0x80010528": "0x8011A000",
+    "0x8001052C": "0x801BF218",
+    "0x80010530": "0x801BF218",
+    "0x80010534": "0x801BF218"
+   }
+  }
+ ],
+ "images": [
+  {
+   "method": "fixed_address_extents",
+   "allow_missing": true,
+   "extents": [
+    {
+     "file": "COMMON/BIN/TITLE.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x41B4",
+     "sha256": "c163a922699f3b0c05b31a6f42e5f40b2c82b6c0f77b90523af010c6fbc68353",
+     "load_addr": "0x80190000",
+     "entries": [
+      "0x80190090"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/DIEDEMO.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x338C",
+     "sha256": "4d4e236375ff1dd362b3cc848ac81fdb30100dfdbd519d87575a80c28d3cdbc0",
+     "load_addr": "0x80190000",
+     "entries": [
+      "0x8019008C"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/ENDING.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x2924",
+     "sha256": "aaed63a727f1c07da1bb5abca55584dfa4716ddc5ee0b651b0df0061c0ced3cf",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A0C4"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/OPENING.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x25F4",
+     "sha256": "292269d493a92ad013db06e4de8ef8a3734911ef7af40697d0a4e1c1cdd00e1b",
+     "load_addr": "0x801BF218",
+     "entries": [
+      "0x801BF2D8"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/MEM_CARD.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x3728",
+     "sha256": "3395fb8a23f39644affc77a0b284cc80d6b1827d54302b385dfffccce6130892",
+     "load_addr": "0x801BF218",
+     "entries": [
+      "0x801BF498"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/CONFIG.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x33EC",
+     "sha256": "bd2179792fe98f34c0a4fbc312b85336a00103ffeebf036bd687e2f061d0b650",
+     "load_addr": "0x801BF218",
+     "entries": [
+      "0x801BF278"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE1.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "13b0f48a8d51505a90578afdf55c4a98142d2584f6dca1438958bf6490a3649b",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE2.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "1db4081f4b6c204209dff3aa9295230838b5dbba361b14ae6c597bff72c4f873",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE3.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "306e7ad791d33a5b9079a5fb34d0e14491f111a2f8f82a19f41c97265f5ae959",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE4.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "43bac98a0efc93c3897a0b3ddd4b3a72c6fc50fa6d3df48c5edc496a0a06a802",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE5.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "6fa05121c76fe461a07f4b987b8835f0b2ea9d19ef60550a5d6904df66153234",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE6.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "36cb412ab1af745eb4f8c8c8ca8bd69af0c43adfa77c93faf29fb96db3172bb4",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "COMMON/BIN/STAGE7.BIN",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0x54",
+     "sha256": "f900679af1f9fa3ca20f6228c7dcf84644f33181c6a33959c292108a3731ce94",
+     "load_addr": "0x8011A000",
+     "entries": [
+      "0x8011A004"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x0",
+     "base": "0x0",
+     "address": "0x0",
+     "size": "0xC494",
+     "sha256": "86b5c25916d5847995641685f6c4a90ac28511518e4e9aadf67a28b250656b25",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0xD000",
+     "base": "0xD000",
+     "address": "0xD000",
+     "size": "0xC494",
+     "sha256": "b6036a6d91ddaf051c910989c49c1b98ddc32853692971c7330d94d3b9838b97",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x801002C0"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x256800",
+     "base": "0x256800",
+     "address": "0x256800",
+     "size": "0x51D4",
+     "sha256": "ebd2d7d9023065a171104a4bfdc2e02196644575014327b7a65e90a36e4ae25a",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x25C000",
+     "base": "0x25C000",
+     "address": "0x25C000",
+     "size": "0x51D4",
+     "sha256": "bb865075872aa0e4d3476f1bc1771c93016754295c4731f7bf12ea60ff2f6391",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100004"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x290000",
+     "base": "0x290000",
+     "address": "0x290000",
+     "size": "0x4874",
+     "sha256": "88c9b15243b6b293d07fd382eaf57fdda1a89d60acb85ed107c308ea4dfebbd2",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x295000",
+     "base": "0x295000",
+     "address": "0x295000",
+     "size": "0x4874",
+     "sha256": "fdf44a072c75b4bf1da7069d1d2ec8c785c7cb500eb0da32e647627c507a1587",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x8010013C"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x2AA800",
+     "base": "0x2AA800",
+     "address": "0x2AA800",
+     "size": "0x7124",
+     "sha256": "438c8f50af88fdabdd1357bfdc1812ffb1c45ee8ba338481e1e55ea7ea5f8ef0",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x2B2000",
+     "base": "0x2B2000",
+     "address": "0x2B2000",
+     "size": "0x7124",
+     "sha256": "068d568f4f1268e81e99ba38da39c0070e01155aed46270ba7689a28244018e4",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80102E5C"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x2F5000",
+     "base": "0x2F5000",
+     "address": "0x2F5000",
+     "size": "0x4440",
+     "sha256": "737965dcce751524c4d04e7bfda22cb16213bb01d8ab1e4cdb65dc7098b57aa5",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x2F9800",
+     "base": "0x2F9800",
+     "address": "0x2F9800",
+     "size": "0x4440",
+     "sha256": "ab8a333135bfe3749eb45c794112a9a62065f23f4c8f0625697ecbf2f70c59a7",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100190"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x34D800",
+     "base": "0x34D800",
+     "address": "0x34D800",
+     "size": "0x583C",
+     "sha256": "8dba4d6502af61ea541259e94a1a599d1a1543b22e41d8aaf17d618b34193871",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x353800",
+     "base": "0x353800",
+     "address": "0x353800",
+     "size": "0x583C",
+     "sha256": "d933648abe97a1ef214f65d1aea3dbae1f5a31eeba6b4d6be49f795bf18e801a",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80102D2C"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x38A000",
+     "base": "0x38A000",
+     "address": "0x38A000",
+     "size": "0x61C8",
+     "sha256": "ca05a4c59c9d9197c9e4f834bae555e07bdab0358bb2b3c092bd17337ceb394b",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x390800",
+     "base": "0x390800",
+     "address": "0x390800",
+     "size": "0x61C8",
+     "sha256": "aa8169a14b253c5ef64905177fa81c9623bf90096dc81afdc0bb37c5dc29dae2",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x801000C8"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x3B5000",
+     "base": "0x3B5000",
+     "address": "0x3B5000",
+     "size": "0x1054",
+     "sha256": "beab3f7708a04dddab0066eb30f48cab8731e1958b82f5fffa6efede5a1d6b45",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x3B6800",
+     "base": "0x3B6800",
+     "address": "0x3B6800",
+     "size": "0x1054",
+     "sha256": "6beaef75e8242cbe6feb0e2d297fbae6e5e3e2dfff7747d5b03fd31676e2400d",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x8010001C"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x3C2800",
+     "base": "0x3C2800",
+     "address": "0x3C2800",
+     "size": "0x3540",
+     "sha256": "a640573369d884953d552d6bca28ed3d2a6c442d1f4adeb284efe7e177a08ec7",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x3C6000",
+     "base": "0x3C6000",
+     "address": "0x3C6000",
+     "size": "0x3540",
+     "sha256": "095308ba9c8e620c379409b81ec71fb3fabe61f28b584e5d228278703b62d455",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x801000E0"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x3DC000",
+     "base": "0x3DC000",
+     "address": "0x3DC000",
+     "size": "0x62B8",
+     "sha256": "379368b867606e9f9e4fce40ba4daf6ff345eedf484d22910368de72c5e5f547",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x3E2800",
+     "base": "0x3E2800",
+     "address": "0x3E2800",
+     "size": "0x62B8",
+     "sha256": "b6c9872584916bd977ef1022beb25cc4ba0757d84b61f05314d76216771d8c56",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x801000FC"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x438000",
+     "base": "0x438000",
+     "address": "0x438000",
+     "size": "0x1AFC",
+     "sha256": "fa78ff6653e8cf3571887a6873a19fc858930c10cb75e54c3bd7d6119c49f2a6",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x43A000",
+     "base": "0x43A000",
+     "address": "0x43A000",
+     "size": "0x1AFC",
+     "sha256": "5266733d0c645a9f3db1f365d0986c9a51629da0d5f9337e5b9739a7638818d5",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100078",
+      "0x801002C0"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x447800",
+     "base": "0x447800",
+     "address": "0x447800",
+     "size": "0x465C",
+     "sha256": "981f4c55fc1b5b22e15bc62a90e71f181cff74e9f65845c4dfb2b5ef28429b4d",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x484000",
+     "base": "0x484000",
+     "address": "0x484000",
+     "size": "0x4648",
+     "sha256": "8b987eeac8a0cdab6b3166b66943b9f3c7f0f7230e31ac006b5b96c231afdcb4",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x489000",
+     "base": "0x489000",
+     "address": "0x489000",
+     "size": "0x4648",
+     "sha256": "79d7f504e92b926811ef8b35fdfc2a2a9bfc8347acb183aab4aeea37ff4b7d8d",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x8010187C"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x4CA000",
+     "base": "0x4CA000",
+     "address": "0x4CA000",
+     "size": "0x1F4",
+     "sha256": "416172c05412aa5ce1596b5115b090965ca22a495b9154720fc908cce08b1231",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x4CA800",
+     "base": "0x4CA800",
+     "address": "0x4CA800",
+     "size": "0x1F4",
+     "sha256": "63923418c1985a42115e8ffb9817a57f7cc536346971cc7d54a6847a02ec24a7",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100004"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x4E9800",
+     "base": "0x4E9800",
+     "address": "0x4E9800",
+     "size": "0x5538",
+     "sha256": "4686820e7f95c72e9262453977bffb9a29862a51360d46ede81940a80c9c52b8",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x4EF000",
+     "base": "0x4EF000",
+     "address": "0x4EF000",
+     "size": "0x5538",
+     "sha256": "0e0a24edd2968778db8be3afff4f7b1ab1a54e6f3b383c5d5e33974fc22d9bfd",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100004"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x53A000",
+     "base": "0x53A000",
+     "address": "0x53A000",
+     "size": "0x2214",
+     "sha256": "7c0a17cbf583685ab6faf54fe83ebe44e24757dc87941ea45958060dab596109",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x53C800",
+     "base": "0x53C800",
+     "address": "0x53C800",
+     "size": "0x2214",
+     "sha256": "d1f283c767f2a4005d6f21cacc98ebde89a9384b5ea95d276e36feeb6517ee4a",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100034"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x549000",
+     "base": "0x549000",
+     "address": "0x549000",
+     "size": "0x7384",
+     "sha256": "3384cf52ce9db3363875c13a55c53930a2d94f5267d7230052ea94136ad210d0",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x550800",
+     "base": "0x550800",
+     "address": "0x550800",
+     "size": "0x7384",
+     "sha256": "0cec6d5a162c25fff8069ac546381e3e26e146d5f631f4947077a926b1547095",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x8010013C"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x596000",
+     "base": "0x596000",
+     "address": "0x596000",
+     "size": "0x79F8",
+     "sha256": "afc09d6048658e9f2b0be6ae2bbc029fb6019b4f66724bcbf83d4292a123f082",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x59E000",
+     "base": "0x59E000",
+     "address": "0x59E000",
+     "size": "0x79F8",
+     "sha256": "ae928923ebd7ef6609f4c1d0a974dd01eb1c788cdcc0f01975b10b50c8bda017",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x801000CC"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x5EE000",
+     "base": "0x5EE000",
+     "address": "0x5EE000",
+     "size": "0x62F4",
+     "sha256": "227a44bd8781080a7b71a5422e54c5ed4d875e1ed0d6879d0417f3cac54e47de",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x5F4800",
+     "base": "0x5F4800",
+     "address": "0x5F4800",
+     "size": "0x62F4",
+     "sha256": "6dcaf55cb216e5580c98f3f24e179657c0a56749a14c9df7297381a057f395d0",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100098"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x646000",
+     "base": "0x646000",
+     "address": "0x646000",
+     "size": "0xA910",
+     "sha256": "bb66be757b14c0def409bd713846722c8e2e52b6047393f8b1f0b550e9058021",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x651000",
+     "base": "0x651000",
+     "address": "0x651000",
+     "size": "0xA910",
+     "sha256": "38825bc6981854c57958451888cab9368539c2b741bc1e91f8ea3a04d91fc595",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100134"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x6B7800",
+     "base": "0x6B7800",
+     "address": "0x6B7800",
+     "size": "0x52F0",
+     "sha256": "9e91ad3a0c8b3fe8eeb08dd745c70f4aa87958568650361e002f90cb6d014199",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x6BD800",
+     "base": "0x6BD800",
+     "address": "0x6BD800",
+     "size": "0x52F0",
+     "sha256": "497a8037d330ec484d4399f44eb7c89c910a9e3405031666952d62862ba168c4",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x801000BC"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x6FF800",
+     "base": "0x6FF800",
+     "address": "0x6FF800",
+     "size": "0x54F4",
+     "sha256": "3df17102a3e9c983c860565bbb0232470bc81c1af0aee82e88ad20b3678c8398",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x705800",
+     "base": "0x705800",
+     "address": "0x705800",
+     "size": "0x54F4",
+     "sha256": "5c676cbf481a46502a5fd142e81cbdb39a5d2e6b1d55a22bea15ee3c6c4c9ac7",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100178"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x773000",
+     "base": "0x773000",
+     "address": "0x773000",
+     "size": "0x4A0C",
+     "sha256": "14280ef03ae40e232e70e0d1633d3fcf78a082021532c8fef6a85f4c5abff058",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x778000",
+     "base": "0x778000",
+     "address": "0x778000",
+     "size": "0x4A0C",
+     "sha256": "57585e0fc10927d7ed8e4dde8f97a23c740504da27dac65cbad8e7475d24af16",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100030"
+     ]
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x798800",
+     "base": "0x798800",
+     "address": "0x798800",
+     "size": "0x13C8",
+     "sha256": "e831c0d6a64a804576380e4c5370fe573adf7ca54c836601069f1a78c0a73b2a",
+     "load_addr": "0x8010D000"
+    },
+    {
+     "file": "PL1/PLD/CDEMD1.EMS",
+     "file_offset": "0x79A000",
+     "base": "0x79A000",
+     "address": "0x79A000",
+     "size": "0x13C8",
+     "sha256": "cf7aab34f364f65ceedd61b27bf1c28b3c5da2e41696905bb6c53322e1f313be",
+     "load_addr": "0x80100000",
+     "entries": [
+      "0x80100004"
+     ]
+    }
+   ]
+  }
+ ]
+}

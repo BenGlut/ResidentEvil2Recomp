@@ -41,6 +41,8 @@ strict = true
 window_title = "Resident Evil 2 - Leon"
 memcard_dir = "saves"
 overlay_cache = true
+# The enemy code is loaded at 0x80100000 and 0x8010D000, under the end of the program (0x80100800, only zeros there): NOTES.md, "Code".
+overlay_region_floor = "0x100000"
 
 [video]
 renderer = "opengl"

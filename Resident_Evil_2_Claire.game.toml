@@ -35,12 +35,15 @@ known_crc32 = [
 [recompiler]
 seeds = "seeds/ghidra_funcs_claire.txt"
 out_dir = "generated-disc2"
+aot_profile = "aot/overlays-disc2.json"
 strict = true
 
 [runtime]
 window_title = "Resident Evil 2 - Claire"
 memcard_dir = "saves"
 overlay_cache = true
+# The enemy code is loaded at 0x80100000 and 0x8010D000, under the end of the program (0x80100800, only zeros there): NOTES.md, "Code".
+overlay_region_floor = "0x100000"
 
 [video]
 renderer = "opengl"
