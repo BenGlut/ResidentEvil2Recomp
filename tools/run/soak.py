@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""soak.py <minutes>: play at normal speed, without a pause and without help, for <minutes>: first_room.py's way to the street, then random
+moves with the pad. A dead player comes back to the title, and a new game starts from there.
+Every 30 seconds: VBlanks a second, sound gaps, unknown code, code run by the interpreter, memory. Fails on a stop, a half minute under
+49 VBlanks a second (the game is PAL: 50), a sound gap, unknown code or a whole run without sound.
+Start: tools/heavy_lock.sh re2-soak tools/run/route.sh soak.py 1     (SOAK_MINUTES, 30 by default; the number is the disc)"""
+import os, random, runpy, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from steps import call, frame, frames, put, report, say, shot
+
+MINUTES = float(sys.argv[1] if len(sys.argv) > 1 else os.environ.get('SOAK_MINUTES', 30)); random.seed(1998)
+def to_street():
+    g = runpy.run_path(f'{HERE}/first_room.py'); return g['title'], g['X']
+title, X = to_street()
+print('title code still in memory in the street:', title())
+assert not title(), 'the title module stays in memory during play: it cannot tell that the game went back to the title'
+
+def sound():
+    a = call('audio_stats'); o = a.get('out', {})
+    return o.get('underruns', 0), o.get('overflow_drops', 0), a['taps'][-1]['audible']
+def memory():
+    pid = subprocess.check_output(['lsof', '-t', '-iTCP:4381', '-sTCP:LISTEN'], text=True).split()[0]
+    return int(subprocess.check_output(['ps', '-o', 'rss=', '-p', pid], text=True)) // 1024
+
+# (buttons, frames, weight): walking and running, turns, shots (R1 aims, CROSS fires), the action button, the inventory, and doing nothing
+MOVES = [('UP', 80, 6), ('UP+SQUARE', 80, 5), ('LEFT', 25, 3), ('RIGHT', 25, 3), ('DOWN', 40, 1), ('CROSS', 8, 4), ('R1', 40, 2),
+         ('R1+CROSS', 30, 2), ('START', 8, 1), ('TRIANGLE', 8, 1), ('CIRCLE', 8, 1), ('', 100, 2)]
+t0 = last = time.time(); f0 = f1 = frame(); s0 = s1 = sound(); bad = []; n = 0; slowest = 99; games = 1
+while time.time() - t0 < MINUTES * 60:
+    if title():
+        put(1); frames(50); games += 1; say('back at the title: new game', games); title, X = to_street()
+    keys, long, _ = random.choices(MOVES, [m[2] for m in MOVES])[0]
+    put(1, keys); frames(int(long * random.uniform(.6, 1.6))); put(1); frames(8)
+    now = time.time()
+    if now - last < 30: continue
+    f, snd, d = frame(), sound(), call('dispatch_stats'); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1
+    print(f'{now - t0:6.0f} s  {v:5.2f} VBlanks a second  underruns {snd[0] - s1[0]}  dropped {snd[1] - s1[1]}  heard {(snd[2] - s1[2]) / 44100:5.1f} s  '
+          f'unknown {d["miss_total"]}  interpreted {call("dirty_ram_stats").get("insns_run")}  {memory()} MB  game {games}', flush=True)
+    if v < 49: bad.append(f'{v:.1f} VBlanks a second at {now - t0:.0f} s')
+    if snd[0] != s1[0]: bad.append(f'{snd[0] - s1[0]} sound underruns before {now - t0:.0f} s')
+    if d['miss_total']: bad.append('unknown code')
+    if n % 4 == 0: shot(f'soak-{n // 4:02d}')
+    last, f1, s1 = now, f, snd
+d = time.time() - t0; heard = (sound()[2] - s0[2]) / 44100
+if not heard: bad.append('no sound in the whole run')
+print(f'{d / 60:.1f} minutes, {(frame() - f0) / d:.2f} VBlanks a second, slowest half minute {slowest:.2f}, {games} games, sound heard {heard:.0f} s')
+report()
+sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)
