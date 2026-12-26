@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "Resident Evil 2",
+    "id": "SLES-00973",
+    "boot_exe": "SLES_009.73"
+  },
+  "marketing": {
+    "description": "",
+    "publisher": "",
+    "year": "1998",
+    "region": "Europe",
+    "players": 1
+  },
+  "rom_identity": {
+    "cue_name": "Resident Evil 2 (France) (Disc 1).cue",
+    "bin_name": "Resident Evil 2 (France) (Disc 1) (Track 1).bin",
+    "track_counts": [
+      2
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 626706864,
+      "md5": "9ae727ed4084c15ca4710ae0eff8bd0b",
+      "sha1": "d4ffdfea6fd637ebb493bfa2d599b9d43525384c",
+      "crc32": "f74663fe"
+    },
+    "disc_fp": "630b25889cc64589fcd4c9eae74ecaabb23f63fd74d99b9a6e7f7d1cfee74f87"
+  },
+  "exe": {
+    "load_address": "0x80010000",
+    "entry_pc": "0x80073EE8",
+    "text_size": "0x000F0800",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 945,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

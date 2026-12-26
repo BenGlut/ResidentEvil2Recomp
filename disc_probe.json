@@ -1,0 +1,29 @@
+{
+  "cue_path": "ISO/disc1/Resident Evil 2 (France) (Disc 1).cue",
+  "cue_name": "Resident Evil 2 (France) (Disc 1).cue",
+  "bin_name": "Resident Evil 2 (France) (Disc 1) (Track 1).bin",
+  "track_count": 2,
+  "data_track_size": 626706864,
+  "data_track_md5": "9ae727ed4084c15ca4710ae0eff8bd0b",
+  "data_track_sha1": "d4ffdfea6fd637ebb493bfa2d599b9d43525384c",
+  "data_track_crc32": "f74663fe",
+  "boot_exe": "SLES_009.73",
+  "serial": "SLES-00973",
+  "serial_exe": "SLES_009.73",
+  "volume_id": "SLES_00973",
+  "display_name": "Resident Evil 2",
+  "load_address": "0x80010000",
+  "entry_pc": "0x80073EE8",
+  "text_size": "0x000F0800",
+  "stack_base": "0x801FFFF0",
+  "require_cue": true,
+  "required_disc_fp": "630b25889cc64589fcd4c9eae74ecaabb23f63fd74d99b9a6e7f7d1cfee74f87",
+  "boot_exe_sha256": "2cdd043c057ad329ef3ccb1ab59b1706171c71bf3d2bcb1082b18f619ce5dac3",
+  "seed_count": 945,
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

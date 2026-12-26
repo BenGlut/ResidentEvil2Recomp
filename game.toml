@@ -1,0 +1,53 @@
+# Made by psxrecomp's probe_disc.py from the owner's disc (shared/new_port.py). What the study finds is added by hand, with its reason.
+
+[game]
+name = "Resident Evil 2"
+id = "SLES-00973"
+players = 1
+exe = "disc/SLES_009.73"
+disc = "disc/game.cue"  # placeholder; the launcher stores the player's own disc in user settings
+load_address = "0x80010000"
+entry_pc = "0x80073EE8"
+text_size = "0x000F0800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Resident Evil 2 (France) (Disc 1) (Track 1).bin"
+cue_name = "Resident Evil 2 (France) (Disc 1).cue"
+boot_exe = "SLES_009.73"
+known_sizes = [626706864]
+known_md5 = [
+  "9ae727ed4084c15ca4710ae0eff8bd0b",
+]
+known_sha1 = [
+  "d4ffdfea6fd637ebb493bfa2d599b9d43525384c",
+]
+known_crc32 = [
+  "f74663fe",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Resident Evil 2 Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 2
+required_disc_fp = "630b25889cc64589fcd4c9eae74ecaabb23f63fd74d99b9a6e7f7d1cfee74f87"

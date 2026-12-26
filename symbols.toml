@@ -1,0 +1,8 @@
+# Resident Evil 2: symbol map (psxrecomp/docs/SYMBOLS.md).
+
+[[func]]
+pc = 0x80073EE8
+name = "BootEntry"
+emit = false
+status = "guessed"
+note = "SYSTEM.CNF / EXE entry PC (probe seed)"
