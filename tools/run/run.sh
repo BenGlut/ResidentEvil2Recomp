@@ -9,10 +9,10 @@ source "$(dirname "$0")/env.sh"; DIR="$1"; SCRIPT="$2"; shift 2; rm -rf logs/sho
 export PSX_VSYNC=0 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_DEBUG_SERVER=1 PSX_INTERNAL_RESOLUTION=native PSX_SUPERSAMPLE=1.0 PSX_AA_MODE=off
 listening() { lsof -nP -iTCP:4381 -sTCP:LISTEN >/dev/null 2>&1; }
 listening && { echo "port 4381 is in use"; exit 1; }
-CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
+G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
   echo "window: $1"
-  ( cd "$DIR" && exec ./Resident_Evil_2 --no-launcher "$1" --game game.toml --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4381 ) > logs/game.log 2>&1 &
+  ( cd "$DIR" && exec ./$EXE --no-launcher "$1" --game $CFG --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4381 ) > logs/game.log 2>&1 &
   G=$!
   for _ in $(seq 120); do listening && return 0; kill -0 $G 2>/dev/null || return 1; sleep 0.5; done
   return 1

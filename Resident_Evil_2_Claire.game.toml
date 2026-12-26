@@ -1,0 +1,57 @@
+# The second program, disc 2 (Claire): game.toml with the values of that disc (disc-facts-2.json). What the study finds is added by hand, with its reason.
+
+[game]
+name = "Resident Evil 2"
+id = "SLES-10973"
+players = 1
+exe = "disc2/SLES_109.73"
+# Two discs, a program on each (psxrecomp docs/config_schema.md, "Several programs in one set"): disc 1 is Leon's, disc 2 Claire's.
+# Placeholders: the launcher stores the player's own discs.
+discs = ["disc/game.cue", "disc2/game.cue"]
+disc_serials = ["SLES-00973", "SLES-10973"]
+program_discs = [2]
+load_address = "0x80010000"
+entry_pc = "0x80073ECC"
+text_size = "0x000F0800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc2"
+bin_name = "Resident Evil 2 (France) (Disc 2) (Track 1).bin"
+cue_name = "Resident Evil 2 (France) (Disc 2).cue"
+boot_exe = "SLES_109.73"
+known_sizes = [632495136]
+known_md5 = [
+  "832511cd18cc53a4637796885ec509f5",
+]
+known_sha1 = [
+  "6416dbcc1288c1ccd726fe71167432948f8e7d35",
+]
+known_crc32 = [
+  "2a717f11",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs_claire.txt"
+out_dir = "generated-disc2"
+strict = true
+
+[runtime]
+window_title = "Resident Evil 2 - Claire"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 2
+required_disc_fp = "e5691c87d8efb1c46b1981effccb6a8f376d8142def7cc5ab2ae0306cd9f196a"

@@ -13,19 +13,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${ROOT}"
 ARTIFACT="${1:-linux-x64}"
-EXE=Resident_Evil_2
-if [[ -d generated ]]; then
-  echo "error: generated/ exists; package the kit from a clean checkout" >&2
+# Two programs in one kit, one per disc (CMakeLists.txt). The framework's packager takes one; the second is added to its zip below.
+EXE=Resident_Evil_2_Leon
+EXE2=Resident_Evil_2_Claire
+if [[ -d generated || -d generated-disc2 ]]; then
+  echo "error: generated/ or generated-disc2/ exists; package the kit from a clean checkout" >&2
   exit 1
 fi
 host_cmake_args=()
 if [[ "$(uname -s)" == Darwin ]]; then
-  # The framework packaging scripts need bash 4+; macOS ships bash 3.2.
-  if (( BASH_VERSINFO[0] < 4 )); then
-    echo "error: bash 4+ needed (macOS ships 3.2): brew install bash, then run" >&2
-    echo "  \"\$(brew --prefix)/bin/bash\" $0 $*" >&2
-    exit 1
-  fi
   # The kit must start on a Mac without Homebrew: link SDL3 in from the
   # pinned source, and leave out the optional Homebrew OpenSSL (a portable
   # SHA-256 is used instead) and FreeType/HarfBuzz (colour emoji only).
@@ -48,14 +44,14 @@ if [[ "${SKIP_BUILD:-0}" != 1 ]]; then
 fi
 if [[ "$(uname -s)" == Darwin ]]; then
   # Refuse a kit that would only start where Homebrew libraries are installed.
-  if otool -L "build-ci/${EXE}" build-recompiler/psxrecomp-game \
+  if otool -L "build-ci/${EXE}" "build-ci/${EXE2}" build-recompiler/psxrecomp-game \
        build-recompiler/psxrecomp-bios 2>/dev/null | grep -E '/opt/homebrew/|/usr/local/'; then
     echo "error: the kit links Homebrew libraries (listed above)" >&2
     exit 1
   fi
 fi
 args=()
-for f in CMakeLists.txt game.toml game_options.toml VERSION codegen_setup.c \
+for f in CMakeLists.txt game.toml "${EXE2}.game.toml" game_options.toml VERSION codegen_setup.c codegen_setup_claire.c \
          codegen_setup.h psx_symbols.h symbols.toml catalog_identity.json \
          disc_probe.json README.md LICENSE .recomp.json assets/psxrecomp.ico \
          assets/psxrecomp.png; do
@@ -69,7 +65,7 @@ RE2_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
   --display-name "Resident Evil 2 Recompiled" \
   --recompiler-build build-recompiler --version-env RE2_RELEASE_VERSION \
   --exclude-dev-mods \
-  --disc-hint "your legally owned Resident Evil 2 disc, SLES-00973, CUE with its 2 BIN files" \
+  --disc-hint "your legally owned Resident Evil 2 discs, SLES-00973 and SLES-10973, each a CUE with its 2 BIN files" \
   "${args[@]}"
 # The framework base tracks a stale staged overlay toolchain under
 # psxrecomp/overlay_toolchain/, with an MSYS2-built psxrecomp-game.exe and
@@ -77,6 +73,8 @@ RE2_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
 # the kit uses them: rebuild stages the overlay toolchain beside the product
 # from psxrecomp/recompiler/build. Drop them from every kit.
 ZIP="dist/ResidentEvil2Recomp-$(cat VERSION)-${ARTIFACT}.zip"
+SECOND="build-ci/${EXE2}"; [[ -f "${SECOND}.exe" ]] && SECOND="${SECOND}.exe"
+zip -q -j "${ZIP}" "${SECOND}"
 STRAY=(psxrecomp/overlay_toolchain/psxrecomp-game.exe psxrecomp/overlay_toolchain/psxrecomp-bios.exe)
 present=()
 for f in "${STRAY[@]}"; do

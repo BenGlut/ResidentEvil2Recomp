@@ -7,3 +7,11 @@ for p in python3 python3.14 python3.13 python3.12 python3.11; do p="$(command -v
 [ -n "$PY" ] || { echo "Python 3.11 or newer is missing"; exit 1; }
 ln -s "$PY" work/bin/python3; export PATH="$W/work/bin:$PATH" Python3_ROOT_DIR="$("$PY" -c 'import sys; print(sys.base_prefix)')"
 export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-4}"
+# DISC=1 (default): Leon. DISC=2: Claire. Each has its program, its config and its build target (CMakeLists.txt).
+export DISC="${DISC:-1}"
+case "$DISC" in
+  1) CFG=game.toml; EXE=Resident_Evil_2_Leon; TARGET=psx-runtime ;;
+  2) CFG=Resident_Evil_2_Claire.game.toml; EXE=Resident_Evil_2_Claire; TARGET=psx-runtime-claire ;;
+  *) echo "DISC is 1 or 2" >&2; exit 2 ;;
+esac
+CUE="$(ls "ISO/disc$DISC"/*.cue | head -1)"

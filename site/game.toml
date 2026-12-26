@@ -17,9 +17,9 @@ chd = false
 note = ""
 
 [exe]
-macos = "Resident_Evil_2"
-windows = "Resident_Evil_2.exe"
-linux = "Resident_Evil_2"
+macos = "Resident_Evil_2_Leon"
+windows = "Resident_Evil_2_Leon.exe"
+linux = "Resident_Evil_2_Leon"
 
 [tools]
 macos = ["xcode-select --install", "brew install cmake ninja python"]

@@ -5,18 +5,32 @@
 
 #include "psxrecomp_codegen_host.h"
 
+/* Two programs, one per disc, from one project (CMakeLists.txt): codegen_setup_claire.c sets RE2_DISC to 2 and includes this file. */
+#ifndef RE2_DISC
+#define RE2_DISC 1
+#endif
+
 static const PsxrecompCodegenHostConfig kCodegenConfig = {
-    .display_name = "Resident Evil 2",
+#if RE2_DISC == 2
+    .display_name = "Resident Evil 2 - Claire",
+    .seed_cfg_relpath = "Resident_Evil_2_Claire.game.toml",
+    .game_toml_relpath = "Resident_Evil_2_Claire.game.toml",
+    .gen_marker_relpath = "generated-disc2/SLES_109.73_dispatch.c",
+    .cmake_target = "psx-runtime-claire",
+    .exe_basename = "Resident_Evil_2_Claire",
+#else
+    .display_name = "Resident Evil 2 - Leon",
+    .seed_cfg_relpath = "game.toml",
+    .game_toml_relpath = "game.toml",
+    .gen_marker_relpath = "generated/SLES_009.73_dispatch.c",
+    .cmake_target = "psx-runtime",
+    .exe_basename = "Resident_Evil_2_Leon",
+#endif
     .project_root_env = "RESIDENT_EVIL_2_PROJECT_ROOT",
     .build_dir_env = "RESIDENT_EVIL_2_BUILD_DIR",
     .force_setup_env = "RESIDENT_EVIL_2_FORCE_SETUP",
     .psxrecomp_cli_relpath = "psxrecomp/psxrecomp_cli.py",
-    .seed_cfg_relpath = "game.toml",
-    .game_toml_relpath = "game.toml",
-    .gen_marker_relpath = "generated/SLES_009.73_dispatch.c",
     .build_dir_name = "build-release",
-    .cmake_target = "psx-runtime",
-    .exe_basename = "Resident_Evil_2",
     .prepare_note =
         "Uses your legal disc with the local psxrecomp SDK to generate "
         "BIOS + game C, then cmake --build. The product lives under "

@@ -83,11 +83,13 @@ jobs:
           set -euo pipefail
           Z="$(ls dist/*.zip)"
           unzip -Z1 "${Z}" > kit-files.txt
-          if grep -E -i '^generated/|\.(cue|iso|chd)$|\.(sbi|str|xa)$|(^|/)Resident Evil 2 \(France\) \(Disc 1\).*\.(bin|cue)$|(^|/)(CDEMD0\.EMS|OPN1STL\.STR|OPN2NDL\.STR|OPN2NDRL\.STR|R108L\.STR|R409\.STR|R700L\.STR|R703L\.STR|R704L\.STR|SLES_009\.73|TITLEL\.STR|VOICE06\.XAS|ZNULL\.DAT)$|-texture-replacements/|Hashes\.ini$|mods/state\.toml$|overlay_captures\.json$|^saves/|^psxrecomp/overlay_toolchain/psxrecomp-(game|bios)' kit-files.txt; then
+          if grep -E -i '^generated(-disc2)?/|\.(cue|iso|chd)$|\.(sbi|str|xa)$|(^|/)Resident Evil 2 \(France\) \(Disc [12]\).*\.(bin|cue)$|(^|/)(CDEMD0\.EMS|OPN1STL\.STR|OPN2NDL\.STR|OPN2NDRL\.STR|R108L\.STR|R409\.STR|R700L\.STR|R703L\.STR|R704L\.STR|SLES_[01]09\.73|TITLEL\.STR|VOICE06\.XAS|ZNULL\.DAT)$|-texture-replacements/|Hashes\.ini$|mods/state\.toml$|overlay_captures\.json$|^saves/|^psxrecomp/overlay_toolchain/psxrecomp-(game|bios)' kit-files.txt; then
             echo "::error::kit contains disc-derived or per-user files"
             exit 1
           fi
-          grep -q '^Resident_Evil_2$' kit-files.txt
+          grep -q '^Resident_Evil_2_Leon$' kit-files.txt
+          grep -q '^Resident_Evil_2_Claire$' kit-files.txt
+          grep -q '^Resident_Evil_2_Claire.game.toml$' kit-files.txt
           # The first-run page asks for a retail BIOS when this file is missing.
           grep -q '^bios/openbios.bin$' kit-files.txt
 
@@ -178,11 +180,13 @@ jobs:
           set -euo pipefail
           Z="$(ls dist/*.zip)"
           python -c "import sys, zipfile; print(chr(10).join(zipfile.ZipFile(sys.argv[1]).namelist()))" "${Z}" | tr -d '\r' > kit-files.txt
-          if grep -E -i '^generated/|\.(cue|iso|chd)$|\.(sbi|str|xa)$|(^|/)Resident Evil 2 \(France\) \(Disc 1\).*\.(bin|cue)$|(^|/)(CDEMD0\.EMS|OPN1STL\.STR|OPN2NDL\.STR|OPN2NDRL\.STR|R108L\.STR|R409\.STR|R700L\.STR|R703L\.STR|R704L\.STR|SLES_009\.73|TITLEL\.STR|VOICE06\.XAS|ZNULL\.DAT)$|-texture-replacements/|Hashes\.ini$|mods/state\.toml$|overlay_captures\.json$|^saves/|^psxrecomp/overlay_toolchain/psxrecomp-(game|bios)' kit-files.txt; then
+          if grep -E -i '^generated(-disc2)?/|\.(cue|iso|chd)$|\.(sbi|str|xa)$|(^|/)Resident Evil 2 \(France\) \(Disc [12]\).*\.(bin|cue)$|(^|/)(CDEMD0\.EMS|OPN1STL\.STR|OPN2NDL\.STR|OPN2NDRL\.STR|R108L\.STR|R409\.STR|R700L\.STR|R703L\.STR|R704L\.STR|SLES_[01]09\.73|TITLEL\.STR|VOICE06\.XAS|ZNULL\.DAT)$|-texture-replacements/|Hashes\.ini$|mods/state\.toml$|overlay_captures\.json$|^saves/|^psxrecomp/overlay_toolchain/psxrecomp-(game|bios)' kit-files.txt; then
             echo "::error::kit contains disc-derived or per-user files"
             exit 1
           fi
-          grep -q '^Resident_Evil_2.exe$' kit-files.txt
+          grep -q '^Resident_Evil_2_Leon.exe$' kit-files.txt
+          grep -q '^Resident_Evil_2_Claire.exe$' kit-files.txt
+          grep -q '^Resident_Evil_2_Claire.game.toml$' kit-files.txt
           # The first-run page asks for a retail BIOS when this file is missing.
           grep -q '^bios/openbios.bin$' kit-files.txt
 
@@ -252,11 +256,13 @@ jobs:
           set -euo pipefail
           Z="$(ls dist/*.zip)"
           unzip -Z1 "${Z}" > kit-files.txt
-          if grep -E -i '^generated/|\.(cue|iso|chd)$|\.(sbi|str|xa)$|(^|/)Resident Evil 2 \(France\) \(Disc 1\).*\.(bin|cue)$|(^|/)(CDEMD0\.EMS|OPN1STL\.STR|OPN2NDL\.STR|OPN2NDRL\.STR|R108L\.STR|R409\.STR|R700L\.STR|R703L\.STR|R704L\.STR|SLES_009\.73|TITLEL\.STR|VOICE06\.XAS|ZNULL\.DAT)$|-texture-replacements/|Hashes\.ini$|mods/state\.toml$|overlay_captures\.json$|^saves/|^psxrecomp/overlay_toolchain/psxrecomp-(game|bios)' kit-files.txt; then
+          if grep -E -i '^generated(-disc2)?/|\.(cue|iso|chd)$|\.(sbi|str|xa)$|(^|/)Resident Evil 2 \(France\) \(Disc [12]\).*\.(bin|cue)$|(^|/)(CDEMD0\.EMS|OPN1STL\.STR|OPN2NDL\.STR|OPN2NDRL\.STR|R108L\.STR|R409\.STR|R700L\.STR|R703L\.STR|R704L\.STR|SLES_[01]09\.73|TITLEL\.STR|VOICE06\.XAS|ZNULL\.DAT)$|-texture-replacements/|Hashes\.ini$|mods/state\.toml$|overlay_captures\.json$|^saves/|^psxrecomp/overlay_toolchain/psxrecomp-(game|bios)' kit-files.txt; then
             echo "::error::kit contains disc-derived or per-user files"
             exit 1
           fi
-          grep -q '^Resident_Evil_2$' kit-files.txt
+          grep -q '^Resident_Evil_2_Leon$' kit-files.txt
+          grep -q '^Resident_Evil_2_Claire$' kit-files.txt
+          grep -q '^Resident_Evil_2_Claire.game.toml$' kit-files.txt
           # The first-run page asks for a retail BIOS when this file is missing.
           grep -q '^bios/openbios.bin$' kit-files.txt
 

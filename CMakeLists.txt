@@ -16,30 +16,44 @@ set(PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE ON CACHE BOOL
     "Run mod preparation on the launcher's worker, with progress" FORCE)
 include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
 
-# Code that the game loads later (overlays) is translated ahead of time when aot/overlays.json lists it.
-set(_overlays)
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/aot/overlays.json")
-    set(_overlays GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/generated/overlays_static.c")
-endif()
+# Two programs from one project, one per disc: Leon (game.toml) and Claire (its config is named after its program, which is how the runtime
+# finds it). They share the build folder, the settings and the saves: psxrecomp docs/config_schema.md, "Several programs in one set".
+# A player may own one disc, and always builds one program at a time: that build asks for the game's C (PSXRECOMP_REQUIRE_GAME_C), so a program
+# whose disc was not read yet is left out of it. With no C at all, both stay, and the framework's own error says what is missing.
+file(GLOB _re2_read "${CMAKE_CURRENT_SOURCE_DIR}/generated/*_dispatch.c" "${CMAKE_CURRENT_SOURCE_DIR}/generated-disc2/*_dispatch.c")
+function(re2_program target exe title config out boot recipe setup)
+    if(PSXRECOMP_REQUIRE_GAME_C AND _re2_read AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${out}/${boot}_dispatch.c")
+        message(STATUS "Resident Evil 2: ${exe} is left out, its disc was not read yet")
+        return()
+    endif()
+    # Code that the game loads later (overlays) is translated ahead of time when the recipe lists it.
+    set(_overlays)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${recipe}")
+        set(_overlays GAME_OVERLAY_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/${recipe}" GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/${out}/overlays_static.c")
+    endif()
+    psxrecomp_add_game_runtime(${target}
+        PRELOADED_MODS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded"
+        ENABLE_SETUP_WIZARD
+        WINDOW_TITLE "${title}"
+        EXE_NAME "${exe}"
+        DEFAULT_GAME_CONFIG_PATH "${config}"
+        MAX_PLAYERS 1
+        APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
+        # The overlay entries must stay before CODEGEN_SETUP_SOURCES (multi-value).
+        ${_overlays}
+        GEN_MARKER "${out}/${boot}_dispatch.c"
+        GEN_FULL_GLOB "${out}/${boot}_full_*.c"
+        CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${setup}"
+    )
+    foreach(_cfg ${config} game_options.toml)
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/${_cfg}" "$<TARGET_FILE_DIR:${target}>/${_cfg}"
+            VERBATIM)
+    endforeach()
+endfunction()
 
-psxrecomp_add_game_runtime(psx-runtime
-    PRELOADED_MODS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded"
-    ENABLE_SETUP_WIZARD
-    WINDOW_TITLE "Resident Evil 2"
-    EXE_NAME "Resident_Evil_2"
-    DEFAULT_GAME_CONFIG_PATH "game.toml"
-    MAX_PLAYERS 1
-    APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
-    # The overlay entry must stay before CODEGEN_SETUP_SOURCES (multi-value).
-    ${_overlays}
-    GEN_MARKER "generated/SLES_009.73_dispatch.c"
-    GEN_FULL_GLOB "generated/SLES_009.73_full_*.c"
-    CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
-)
-
-foreach(_cfg game.toml game_options.toml)
-    add_custom_command(TARGET psx-runtime POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/${_cfg}" "$<TARGET_FILE_DIR:psx-runtime>/${_cfg}"
-        VERBATIM)
-endforeach()
+re2_program(psx-runtime Resident_Evil_2_Leon "Resident Evil 2 - Leon"
+    game.toml generated SLES_009.73 aot/overlays.json codegen_setup.c)
+re2_program(psx-runtime-claire Resident_Evil_2_Claire "Resident Evil 2 - Claire"
+    Resident_Evil_2_Claire.game.toml generated-disc2 SLES_109.73 aot/overlays-disc2.json codegen_setup_claire.c)

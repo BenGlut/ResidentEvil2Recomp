@@ -5,7 +5,11 @@ name = "Resident Evil 2"
 id = "SLES-00973"
 players = 1
 exe = "disc/SLES_009.73"
-disc = "disc/game.cue"  # placeholder; the launcher stores the player's own disc in user settings
+# Two discs, a program on each (psxrecomp docs/config_schema.md, "Several programs in one set"): disc 1 is Leon's, disc 2 Claire's.
+# Placeholders: the launcher stores the player's own discs.
+discs = ["disc/game.cue", "disc2/game.cue"]
+disc_serials = ["SLES-00973", "SLES-10973"]
+program_discs = [1]
 load_address = "0x80010000"
 entry_pc = "0x80073EE8"
 text_size = "0x000F0800"
@@ -34,7 +38,7 @@ out_dir = "generated"
 strict = true
 
 [runtime]
-window_title = "Resident Evil 2 Recompiled"
+window_title = "Resident Evil 2 - Leon"
 memcard_dir = "saves"
 overlay_cache = true
 
