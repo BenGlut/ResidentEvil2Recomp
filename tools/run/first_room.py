@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""first_room.py: from the start of the program to the first room of a new game, then a few steps. Disc 1 (Leon) or 2 (Claire): DISC.
+"""first_room.py: from the start of the program to the first room of a new game, then one step. Disc 1 (Leon) or 2 (Claire): DISC.
 It waits on the memory: a part of the game counts as there when the RAM holds the code this disc has for it (NOTES.md, "Code").
-Pictures in logs/shots; the 2 MB of RAM before and after walking in logs/ram (stays on the computer, never in a commit)."""
+Pictures in logs/shots."""
 import glob, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from steps import W, call, fail, frames, press, put, ram, reach, report, say, shot
+from steps import W, call, fail, frames, press, put, ram, reach, report, say, shot, u32, u8
 
 DISC = os.environ.get('DISC', '1')
 _disc = open(glob.glob(f'{W}/ISO/disc{DISC}/*(Track 1).bin')[0], 'rb')
@@ -31,18 +31,23 @@ def part(name, address, entry):
     at = entry - address; code = disc_file('COMMON', 'BIN', f'{name}.BIN')[at:at + 0x400]
     return lambda: ram(entry, len(code)) == code
 
-def keep(name):
-    os.makedirs(f'{W}/logs/ram', exist_ok=True)
-    with open(f'{W}/logs/ram/disc{DISC}-{name}.bin', 'wb') as f:
-        for a in range(0, 0x200000, 0x1000): f.write(ram(0x80000000 + a, 0x1000))
-
-reach('title', part('TITLE', 0x80190000, 0x80190090), limit=240)
-frames(150); shot('title-screen')
+# The title module's own state (the same addresses on both discs): 0x80194A60 the screen (2 = title menu), 0x80194A61 its step
+# (1 = the menu is up and listens), 0x80194A66 the line chosen (0 load game, 1 new game, 2 options).
+title = part('TITLE', 0x80190000, 0x80190090)
+reach('menu', lambda: title() and u8(0x80194A60) == 2 and u8(0x80194A61) == 1, keys='START', limit=300)
+frames(60); shot('title-menu')
+for _ in range(4):
+    if u8(0x80194A66) == 1: break
+    press('DOWN')
+if u8(0x80194A66) != 1: fail('the menu does not go to "new game"')
+shot('new-game'); press('CROSS', after=60); shot('new-game-chosen')
 reach('stage1', part('STAGE1', 0x8011A000, 0x8011A004), keys='CROSS CROSS START', limit=300)
-for i in range(30):                                # the opening of the story, then the first room: one picture every two seconds
-    frames(100); shot(f'room-{i:02d}')
-    if i % 6 == 5: press('CROSS')                  # a message that waits
-keep('before'); shot('before-walk')
-put(1, 'UP'); frames(60); shot('walking'); put(1)
-frames(30); shot('after-walk'); keep('after')
+# The player's x, one word of the program's data: disc 2's program has it 0x68 lower. The street is played once UP moves it.
+X = {'1': 0x800C6A34, '2': 0x800C69CC}[DISC]
+for _ in range(60):                                # the movies and the narration come first
+    frames(25); x0 = u32(X); put(1, 'UP'); frames(16); x1 = u32(X); put(1)
+    if 0 < x0 < 60000 and 0 < x1 < 60000 and x1 != x0: break
+else: fail('the player never moved in the first street')
+say('control: x went from', x0, 'to', x1)
+shot('walked')
 report()

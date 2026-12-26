@@ -39,13 +39,27 @@ its code. The disc is chosen at the start, like a second game: the two share the
 - **Languages:** French only.
 - **Pads:** digital and analog to be read; one player.
 
+## What the tests wait on
+
+The title module (`TITLE.BIN`, loaded at `0x80190000`, same data addresses on both discs) keeps its state in three bytes:
+`0x80194A60` the screen (2 = title menu), `0x80194A61` its step (1 = the menu is up and listens), `0x80194A66` the line chosen
+(0 load game, 1 new game, 2 options; the cursor does not wrap). "New game" opens a second menu (normal / easy).
+A stage is reached when the RAM holds the code of `STAGE1.BIN` at `0x8011A004`. The intro movies and narration come after that.
+The player's x is a 32-bit word of the program's data, `0x800C6A34` on disc 1 and `0x800C69CC` on disc 2: the first street is
+being played once holding UP changes it. The two programs differ by `0x68` for this kind of data.
+
+**Seen running** (2026-12-26, Mac mini M4, unmodified, no window, both discs): the legal screen, the warning, the intro movies,
+the title menu, "new game", the narration and movies, then Leon and Claire walking in the first street. No unknown dispatch,
+no sound underrun. This is a scripted start, not a played game, and it says nothing about speed.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4381. The disc is read from `ISO/`, which git ignores.
-Start one only if the one before ended with 0.
+`DISC=2` for Claire. Start one only if the one before ended with 0.
 
 ```bash
 tools/heavy_lock.sh re2-gen tools/run/generate.sh
 tools/heavy_lock.sh re2-build tools/run/build.sh
 tools/heavy_lock.sh re2-first tools/run/run.sh build-release tools/run/first_run.py
+tools/heavy_lock.sh re2-route tools/run/route.sh first_room.py     # both discs: new game, the first street, a few steps
 ```
