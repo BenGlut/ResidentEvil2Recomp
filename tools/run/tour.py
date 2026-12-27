@@ -142,9 +142,14 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
     put(1); return False
 
 def climb(room, way):
-    """Onto a box or down from it: face the way exactly, a step to the edge, the action button, until the height changes."""
+    """Onto a box or down from it: face the way exactly, a step to the edge, the action button, until the height changes. The game does not
+    let the player down onto a zombie: from up there, aim low and shoot a few times before the next try."""
     h = height()
-    for attempt in range(6):
+    for attempt in range(7):
+        if attempt and h != 0:
+            put(1, 'R1'); frames(30)
+            for shot_ in range(3): put(1, 'R1+DOWN+CROSS'); frames(10); put(1, 'R1+DOWN'); frames(40); keep_alive()
+            put(1); frames(20); shot(f'shot-{room.name}')
         for _ in range(12):
             d = (way - me()[2] + 2048) % 4096 - 2048
             if abs(d) < 48: break
