@@ -5,8 +5,9 @@ collision shapes and presses the buttons. Pictures in logs/shots.
 The proof of a release is this run as it is: buttons only, NO write into the game. It fails where the walk fails.
 EXPLORE=1 is for finding the way and code nobody translated, and proves nothing about playing. It maps each room with the game's own
 collision (the player is put on a point; a point the game does not push them off is free), keeps the maps and the places where the action
-button answers in logs/maps, and writes health back to 200 when it falls under 80. Where the walk still fails the player is put in front
-of the door. All writes are counted and said at the end. A run without EXPLORE walks by those maps with the pad only.
+button answers in logs/maps, and writes health back to 200 when it falls under 200. After mapping the way to a door, the state from before
+is loaded and the way is walked with the pad. Where the walk still fails the player is put in front of the door. All writes are counted and
+said at the end. A run without EXPLORE walks by those maps with the pad only.
 Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one. DIRECT=1 goes to
 each door by writing the position before anything else: no walk, no map.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
@@ -43,7 +44,7 @@ class Room:
     def __init__(self, name):
         d = R['sectors'](*FILES[name]); at = struct.unpack_from('<I', d, 32)[0]
         n = struct.unpack_from('<I', d, at + 4)[0] - 1; self.name, self.wall, self.shape, self.held = name, [], [], []
-        self.file = f'{MAPS}/disc{DISC}-{name}.json'
+        self.file = f'{MAPS}/disc{DISC}-{name}.json'; self.probe = EXPLORE      # may points still be tried?
         self.map = json.load(open(self.file)) if os.path.exists(self.file) else {'free': {}}
         self.y = height()                          # the floor the room is entered on: a point is tried at that height
         for i in range(min(n, 500)):
@@ -67,7 +68,7 @@ class Room:
                     m = (n[0] + dx, n[1] + dz); x, z = m[0] * G, m[1] * G
                     if abs(x) > 33000 or abs(z) > 33000: continue
                     if any(math.hypot(x - u, z - v) < 300 for u, v in self.held): continue
-                    if EXPLORE or self.map['free']:
+                    if self.probe or self.map['free']:
                         if not self.free(m): continue
                         k = c + (1.4 if dx and dz else 1)
                     else:
@@ -81,7 +82,7 @@ class Room:
         global probes
         key = f'{cell[0]},{cell[1]}'
         if key not in self.map['free']:
-            if not EXPLORE: return False
+            if not self.probe: return False
             if getattr(self, 'home', None) is None: put(1); still(); self.home = (*me()[:2], height())
             x, z = cell[0] * GRID, cell[1] * GRID; keep_alive(); place(x, z, self.y); frames(3); probes += 1
             px, pz, _ = me(); self.map['free'][key] = int(abs(px - x) < 40 and abs(pz - z) < 40)
@@ -132,6 +133,13 @@ def around(x, z, reach):
     yield x, z, (x + 1000, z)
     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)): yield x + dx * reach, z + dz * reach, (x, z)
 
+def map_way(room, tx, tz, near):
+    """Find the way with the game's own collision, then take the game back to how it was: a point tried on stairs changes the floor the
+    player is on, and a door only opens from its own. What follows is walked with the pad, by the points found."""
+    call('savestate', slot=2, op='save'); frames(60)
+    room.probe = True; x, z, a = me(); room.way(x, z, tx, tz, near); room.probe = False
+    say('state back', call('savestate', slot=2, op='load')); frames(150)
+
 def through(room, door):
     """Go to the door and open it. True when the player stands where the door leads."""
     ax, ay, az, adir = door['at']
@@ -145,6 +153,7 @@ def through(room, door):
         return arrived()
     near = max(door['w'], door['h']) // 2 + 500; up = -1800 * door['floor']
     entry = ram(P, 0x200)                          # to say what changed if the door stays shut
+    if EXPLORE and not DIRECT: map_way(room, door['x'], door['z'], max(near - 200, 200))
     for attempt in range(0 if DIRECT else 2):
         walk(room, door['x'], door['z'], near, arrived)
         face(door['x'], door['z']); put(1, 'UP'); frames(10)
@@ -219,6 +228,7 @@ room = Room(way[-1]); shot(f'room-{way[-1]}')
 spots = ROOMS[way[-1]][1]
 for kind in ('item 30 x3', 'typewriter'):
     spot = next(s for s in spots if s['kind'] == kind); name = 'ribbon' if kind.startswith('item') else 'typewriter'
+    if EXPLORE and not DIRECT and name in room.map: map_way(room, *room.map[name], 200)
     use(room, spot, name)
     for i in range(8 if name == 'typewriter' else 3):
         shot(f'{name}-{i}'); press('CROSS', after=80)
