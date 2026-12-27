@@ -12,8 +12,15 @@ listening() { lsof -nP -iTCP:4381 -sTCP:LISTEN >/dev/null 2>&1; }
 listening && { echo "port 4381 is in use"; exit 1; }     # before anything is removed: another run of ours may be playing
 rm -rf logs/shots logs/walk; mkdir -p logs/shots saves-test
 export PSX_VSYNC=0 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_DEBUG_SERVER=1 PSX_INTERNAL_RESOLUTION=native PSX_SUPERSAMPLE=1.0 PSX_AA_MODE=off
-[ "${SOUND:-}" = real ] && { unset SDL_AUDIO_DRIVER SDL_AUDIODRIVER; printf '[audio]\nvolume = 0\n' > "$DIR/settings.toml"; }
-G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
+# The stand-in device sleeps whole milliseconds and the system adds about one: at its own setting it takes 94.5 % of the sound (measured on
+# a Mac mini M4), so a gap could never show. SDL_AUDIO_DUMMY_TIMESCALE makes it sleep 22 ms for 23.2 ms of sound.
+export SDL_AUDIO_DUMMY_TIMESCALE="${SDL_AUDIO_DUMMY_TIMESCALE:-0.957}"
+S="$DIR/settings.toml"; MUTED=""; rm -f logs/settings.before
+if [ "${SOUND:-}" = real ]; then
+  unset SDL_AUDIO_DRIVER SDL_AUDIODRIVER; [ -f "$S" ] && cp "$S" logs/settings.before; printf '[audio]\nvolume = 0\n' > "$S"; MUTED=1
+fi
+restore() { [ -n "$MUTED" ] || return 0; if [ -f logs/settings.before ]; then mv logs/settings.before "$S"; else rm -f "$S"; fi; }
+G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }; restore' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
   echo "window: $1"
   ( cd "$DIR" && exec ./$EXE --no-launcher "$1" --game $CFG --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4381 ) > logs/game.log 2>&1 &
