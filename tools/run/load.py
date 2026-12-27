@@ -4,7 +4,7 @@ where tour.py left them (logs/saved-<disc>.txt). Buttons only. Pictures in logs/
 Start: tools/heavy_lock.sh re2-route-load tools/run/route.sh load.py 1"""
 import os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from steps import W, fail, frames, press, ram, reach, report, say, shot, u8
+from steps import W, fail, frames, pixels, press, ram, reach, report, say, shot, u8
 
 DISC = os.environ.get('DISC', '1'); X = {'1': 0x800C6A34, '2': 0x800C69CC}[DISC]
 room, sx, sz = open(f'{W}/logs/saved-{DISC}.txt').read().split(); sx, sz = int(sx), int(sz)
@@ -15,7 +15,11 @@ if there(): fail('the player stands at the saved place before anything was loade
 frames(60); shot('title-menu')
 if u8(0x80194A66) != 0: fail('the menu does not start on "load game"')
 reach('loaded', there, keys='CROSS', limit=240)
-frames(200); shot(f'loaded-{room}')
+for _ in range(40):                                # the room fades in after it is in memory
+    frames(50); b = pixels(shot('look'))
+    if sum(b) / len(b) > 25: break
+else: fail('the room that was loaded never showed')
+frames(100); shot(f'loaded-{room}')
 if not there(): fail('the player left the saved place')
 say('the save was loaded: room', room, 'at', sx, sz)
 report()
