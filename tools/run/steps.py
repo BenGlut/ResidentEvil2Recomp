@@ -33,6 +33,13 @@ def shot(name):
             say(f'the window drew no new picture: {name} is taken from the video memory')
         time.sleep(0.02)
     sys.exit(f'FAILED: no picture {p}')
+def sound_count():
+    """Sound gaps, dropped samples, what the game's mix carried (samples) and the seconds of sound the device took. Fails when the count
+    cannot be trusted: the output must run and pull the sound ("legacy-push" counts frames that no device takes)."""
+    a = call('audio_stats'); o = a.get('out', {}); mix, host = a['taps'][0], a['taps'][-1]      # "spu_out": the game's mix; "host": the device
+    if o.get('active') != 1 or o.get('mode') != 'bridge-pull': fail(f'the sound output cannot be counted: {o}')
+    return o.get('underruns', 0), o.get('overflow_drops', 0), mix['audible'], host['frames'] / host['rate']
+SOUND_FLOOR = 0.97 if os.environ.get('SOUND') == 'real' else 0.95      # share of the run's seconds the device must have taken; the mini's dummy: about 0.95
 def fail(why):
     try: shot('failed'); print(call('dispatch_stats'))
     except (OSError, ValueError, SystemExit) as e: print('no answer from the game:', e)

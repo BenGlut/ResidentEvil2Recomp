@@ -2,13 +2,14 @@
 """soak.py <minutes>: play at normal speed, without a pause and without help, for <minutes>: first_room.py's way to the street, then random
 moves with the pad. A dead player comes back to the title, and a new game starts from there.
 Every 30 seconds: VBlanks a second, sound gaps, unknown code, code run by the interpreter, memory. Fails on a stop, a half minute under
-49 VBlanks a second (the game is PAL: 50), a sound gap, unknown code, a whole run without sound, or a sound device that did not take as
-much sound as the run lasted (within 2 %): without that, "no gap" says nothing. Over SSH on a Mac the real device takes nothing.
+49 VBlanks a second (the game is PAL: 50), a sound gap, unknown code, a whole run without sound, a sound output that is not running and
+pulling, or a device that did not take as much sound as the run lasted (steps.SOUND_FLOOR): without that, "no gap" says nothing. Over SSH
+on a Mac the real device takes nothing.
 "Heard" is what the game's mix carried (the first tap): with SOUND=real the volume is 0, so the device takes silence on purpose.
 Start: tools/heavy_lock.sh re2-soak tools/run/route.sh soak.py 1     (SOAK_MINUTES, 30 by default; the number is the disc)"""
 import os, random, runpy, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from steps import call, frame, frames, put, report, say, shot
+from steps import SOUND_FLOOR, call, frame, frames, put, report, say, shot, sound_count as sound
 
 MINUTES = float(sys.argv[1] if len(sys.argv) > 1 else os.environ.get('SOAK_MINUTES', 30)); random.seed(1998)
 def to_street():
@@ -17,9 +18,6 @@ title, X = to_street()
 print('title code still in memory in the street:', title())
 assert not title(), 'the title module stays in memory during play: it cannot tell that the game went back to the title'
 
-def sound():
-    a = call('audio_stats'); o = a.get('out', {}); mix, host = a['taps'][0], a['taps'][-1]      # "spu_out": the game's mix; "host": the device
-    return o.get('underruns', 0), o.get('overflow_drops', 0), mix['audible'], host['frames'] / 44100
 def memory():
     pid = subprocess.check_output(['lsof', '-t', '-iTCP:4381', '-sTCP:LISTEN'], text=True).split()[0]
     return int(subprocess.check_output(['ps', '-o', 'rss=', '-p', pid], text=True)) // 1024
@@ -45,7 +43,8 @@ while time.time() - t0 < MINUTES * 60:
     last, f1, s1 = now, f, snd
 d = time.time() - t0; end = sound(); heard = (end[2] - s0[2]) / 44100; taken = end[3] - s0[3]
 if not heard: bad.append('no sound in the whole run')
-if abs(taken / d - 1) > 0.02: bad.append(f'the sound device took {taken:.0f} s of sound in {d:.0f} s: gaps and drops cannot be told from this run')
+if not SOUND_FLOOR <= taken / d <= 1.02: bad.append(f'the sound device took {taken:.0f} s of sound in {d:.0f} s: gaps cannot be told from this run')
+out = call('audio_stats')['out']; print(f'sound output: active {out["active"]}, mode {out["mode"]}, took {taken / d:.3f} of the run')
 print(f'{d / 60:.1f} minutes, {(frame() - f0) / d:.2f} VBlanks a second, slowest half minute {slowest:.2f}, {games} games, sound heard {heard:.0f} s, taken by the device {taken:.0f} s of {d:.0f}')
 report()
 sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)

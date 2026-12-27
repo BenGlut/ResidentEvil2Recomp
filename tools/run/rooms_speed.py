@@ -6,12 +6,12 @@ Start: PLAYER_VIDEO=1 tools/heavy_lock.sh re2-gate tools/run/route.sh rooms_spee
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import runpy
-from steps import call, fail, frame, frames, pixels, ram, report, say, shot
+from steps import SOUND_FLOOR, call, fail, frame, frames, pixels, ram, report, say, shot, sound_count
 runpy.run_path(f'{HERE}/first_room.py')
 
 WAY = ['100', '101', '102', '118', '119', '11A', '11B', '103', '200']; BASE = 3; bad = []
 def sound():
-    a = call('audio_stats'); return a.get('out', {}).get('underruns', 0), a['taps'][0]['audible'], a['taps'][-1]['frames'] / 44100
+    gaps, _, audible, taken = sound_count(); return gaps, audible, taken
 for k, room in enumerate(WAY):
     say('state', call('savestate', slot=BASE + k, op='load')); frames(150)
     f0, s0, t0 = frame(), sound(), time.time(); time.sleep(15); f1, s1, t1 = frame(), sound(), time.time()
@@ -22,7 +22,7 @@ for k, room in enumerate(WAY):
     if seen != room: bad.append(f'room {seen} where {room} was expected')
     if v < 49: bad.append(f'{v:.1f} VBlanks a second in {room}')
     if gaps: bad.append(f'{gaps} sound underruns in {room}')
-    if abs(taken / (t1 - t0) - 1) > 0.03: bad.append(f'the sound device took {taken:.1f} s of {t1 - t0:.1f} in {room}')
+    if not SOUND_FLOOR <= taken / (t1 - t0) <= 1.03: bad.append(f'the sound device took {taken:.1f} s of {t1 - t0:.1f} in {room}')
 if call('dispatch_stats')['miss_total']: bad.append('unknown code')
 report()
 sys.exit('FAILED: ' + '; '.join(bad) if bad else 0)

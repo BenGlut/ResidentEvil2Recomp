@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """film.py <folder> <take>: one take of the film, one picture for every picture the console would show (50 a second; f0000.png and up), its
 sound (sound.wav) and take.txt, in <folder>/<take>. The buttons of TAKES are played once picture by picture, then again from the same save state
-at a stretch for the sound. Takes: hall (loads the first save: run tour.py before), street (a new game, the first street).
+at a stretch for the sound. Takes: shop (from the state kept in front of the gun shop's door: run STOP_AT_DOOR=100 tour.py before, with the same program), street (a
+new game, the first street), hall (loads the first save: run tour.py before).
 film.py <folder> join <take> <take>...: the takes end to end in <folder>: frames/, sound.wav, take.txt.
 Start: IR=4x DIFFICULTY=easy PSX_X_DEBUG_PAUSE=1 tools/heavy_lock.sh re2-route-film tools/run/run.sh build-release tools/run/film.py work/film street"""
 import glob, os, runpy, shutil, struct, sys, time, wave
@@ -9,11 +10,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 # (buttons held, pictures). The player turns about 90 degrees in 25 pictures.
 TAKES = {
-    'hall': [('', 50), ('DOWN', 60), ('', 25), ('LEFT', 50), ('UP+SQUARE', 75), ('', 25), ('LEFT', 50), ('UP+SQUARE', 75), ('', 25),
-             ('CROSS', 8), ('', 150), ('CROSS', 8), ('', 150)],
+    'shop': [('', 25), ('CROSS', 8), ('', 470)],                       # the door, then the gun shop's owner
+    'hall': [('', 25), ('UP', 40), ('', 15), ('CROSS', 8), ('', 120), ('CROSS', 8), ('', 90)],                 # the typewriter
     'street': [('', 50), ('R1', 50), ('R1+CROSS', 8), ('R1', 42), ('R1+CROSS', 8), ('R1', 42), ('R1+CROSS', 8), ('R1', 42), ('R1+CROSS', 8),
                ('R1', 42), ('', 25), ('UP+SQUARE', 100), ('RIGHT', 20), ('UP+SQUARE', 100), ('', 25), ('R1', 50), ('R1+CROSS', 8),
-               ('R1', 42), ('R1+CROSS', 8), ('R1', 74)],
+               ('R1', 42), ('R1+CROSS', 8), ('R1', 22)],
 }
 
 OUT = os.path.abspath(sys.argv[1]); TAKE = sys.argv[2]
@@ -43,6 +44,7 @@ if TAKE == 'hall':
     runpy.run_path(f'{HERE}/load.py')              # title, "load game", the first save, the room shows
 else:
     runpy.run_path(f'{HERE}/first_room.py'); frames(100)
+    if TAKE == 'shop': ask('savestate', slot=12, op='load'); frames(60)
 r = call('pause')
 if not r.get('ok'): fail(f'no pause (PSX_X_DEBUG_PAUSE=1 is missing): {r}')
 state('save')

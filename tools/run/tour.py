@@ -300,7 +300,10 @@ def through(room, door):
     ax, ay, az, adir = door['at']
     arrived = lambda: math.hypot(me()[0] - ax, me()[1] - az) < 900
     def open_it():
-        put(1); press('CROSS', after=20)
+        put(1)
+        if os.environ.get('STOP_AT_DOOR') == room.name:      # for the film: keep a state in front of this door and stop there
+            say(call('savestate', slot=12, op='save')); frames(30); shot(f'at-door-{room.name}'); sys.exit(0)
+        press('CROSS', after=20)
         for _ in range(16):
             if arrived(): frames(100); return True
             keep_alive(); frames(15)
