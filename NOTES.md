@@ -94,6 +94,10 @@ The test runs use the stand-in sound device (`dummy`). At its own setting it tak
 never show: `tools/run/run.sh` sets `SDL_AUDIO_DUMMY_TIMESCALE`, and the soak test fails when the device did not take the run's length
 within 2 %. Over SSH the real device of the Mac mini takes nothing: a measure on a real device needs a session on the machine itself.
 
+On a real device (2026-12-27, the MacBook the project is written on, volume 0, window hidden, `SOUND=real`, three minutes of random play
+per disc from the program built on the Mac mini): 49.74 VBlanks a second on both discs, the device took 181 to 182 s of sound in 181 to
+182 s, no underrun, no dropped sample. Nothing was listened to.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4381. The disc is read from `ISO/`, which git ignores.
