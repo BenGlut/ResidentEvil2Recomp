@@ -24,14 +24,14 @@ MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 
 # Points to run through, room by room (disc 1), read off the drawing of each room's collision shapes: the path finder does not see that an
 # alley goes over two flights of stairs, and a zombie that stood on a point made it look closed. A room not named here is mapped and searched.
-# ('climb', direction): face that way (0 = +x, 2048 = -x) and press the action button at the edge, onto a box or down from it.
+# ('climb', direction): face that way (0 = +x, 1024 = -z, 2048 = -x) and press the action button at the edge, onto a box or down from it.
 WAY = {
     '100': [(11500, -1850), (1600, -1200), (-8250, -1200), (-12850, -2700), (-16150, -2950), (-16800, -6100), (-17130, -10100),
             (-17130, -15300), (-18100, -18500)],
     '101': [(-18000, -13700), (-20100, -17200), (-21100, -19650), (-21100, -22800), (-23100, -23500)],
     '102': [(-18000, 20200), (-12800, 20200), (-12800, 15000), (-24000, 15200)],
     '118': [(-9900, -5500), (-9900, -15500), (-9900, -19600), (-20800, -19600), (-20800, -8500), (-20800, -6400), ('climb', 2048),
-            (-22900, -6400), ('climb', 2048), (-24500, -6500), (-24500, -12000), (-24600, -23500)],
+            (-22400, -7200), ('climb', 1024), (-24500, -9200), (-24500, -12000), (-24600, -23500)],
     '119': [(-6800, -20600), (12900, -20600)],
     '11A': [(-5000, -800), (7000, -800)],
     '11B': [(-9400, -21400), (8700, -21700), (11300, -16200)],
