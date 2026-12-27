@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""tour.py: from the first street of a new game, walk door after door (rooms.py) to a room with a typewriter, take the ink ribbon beside
+it and save. The pad does the walking: the script reads the player's place and direction in memory, plans a way round the room's
+collision shapes (all taken as rectangles) and presses the buttons. Two kinds of write into the game, both counted and said at the end: health is put back to 200 when it
+falls under 80, and where the walk fails (some rooms have collision shapes this script cannot read) the player is put in front of the door,
+the item or the typewriter by writing its position. Doors, rooms, items and the save are the game's own. Pictures in logs/shots. Fails when a door or the save is not reached.
+Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
+import heapq, math, os, runpy, struct, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from steps import W, call, fail, frames, press, put, ram, report, say, shot
+
+DISC = os.environ.get('DISC', '1')
+start = runpy.run_path(f'{HERE}/first_room.py'); P = start['X'] - 0x38
+sys.argv = ['rooms', DISC]; R = runpy.run_path(f'{HERE}/rooms.py'); ROOMS = R['rooms']()
+FILES = {name[4:7]: (lba, size) for name, lba, size in R['folder'](f'PL{int(DISC) - 1}', 'RDT') if name.startswith('ROOM')}
+writes = 0; placed = []
+
+def me():
+    b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
+    return x, z, struct.unpack('<h', ram(P + 0x76, 2))[0] % 4096
+def keep_alive():
+    global writes
+    if struct.unpack('<h', ram(P + 0x156, 2))[0] < 80:
+        for i, v in enumerate((200, 0)): call('write_ram', addr=hex(P + 0x156 + i), val=hex(v))
+        writes += 1
+
+class Room:
+    """What the script knows of a room: its collision entries on the ground floor, and the places where the player was really held.
+    Seen in the game (rooms 100 to 102): an entry whose two flag words end in 80 or 00 is a solid rectangle, the player stops 450 units
+    from it; one whose first flag word is 0000 does not stop the player. The others (86, 87, 88...) are other shapes, not known."""
+    def __init__(self, name):
+        d = R['sectors'](*FILES[name]); at = struct.unpack_from('<I', d, 32)[0]
+        n = struct.unpack_from('<I', d, at + 4)[0] - 1; self.name, self.wall, self.shape, self.held = name, [], [], []
+        for i in range(min(n, 500)):
+            x, z, w, h, flags, kind, floor = struct.unpack_from('<hhHHHHI', d, at + 16 + i * 16)
+            if floor & 1 and flags: (self.wall if flags & 0x7F == 0 else self.shape).append((x, z, x + w, z + h))
+    def way(self, sx, sz, tx, tz, near):
+        """Points to walk to, from (sx,sz) to within `near` of (tx,tz): A* on a grid. Walls and the places where the player was held are
+        closed (but not within 900 of the player: a door often puts them against a wall), another shape costs eight times as much (a
+        circle read as a rectangle leaves room beside it). When no point that near can be reached (a desk, a counter), farther will do."""
+        G = 250; start = (round(sx / G), round(sz / G))
+        inside = lambda boxes, x, z, r: any(a - r < x < c + r and b - r < z < e + r for a, b, c, e in boxes)
+        for reach in (near, near + 600, near + 1400):
+            seen = {start: None}; heap = [(0, 0, start)]; cost = {start: 0}
+            while heap and len(seen) < 80000:
+                _, c, n = heapq.heappop(heap)
+                if math.hypot(n[0] * G - tx, n[1] * G - tz) < reach:
+                    out = []
+                    while n: out.append((n[0] * G, n[1] * G)); n = seen[n]
+                    return out[::-1][1:]
+                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    m = (n[0] + dx, n[1] + dz); x, z = m[0] * G, m[1] * G
+                    if abs(x) > 33000 or abs(z) > 33000 or (math.hypot(x - sx, z - sz) > 900 and inside(self.wall, x, z, 420)): continue
+                    if any(math.hypot(x - u, z - v) < 350 for u, v in self.held): continue
+                    k = c + (1.4 if dx and dz else 1) * (8 if inside(self.shape, x, z, 350) else 1)
+                    if k >= cost.get(m, 1e18): continue
+                    cost[m] = k; seen[m] = n; heapq.heappush(heap, (k + math.hypot(x - tx, z - tz) / G, k, m))
+        say('no way found in room', self.name, 'from', sx, sz, 'to', tx, tz); return [(tx, tz)]
+
+def turn(to_x, to_z):
+    x, z, a = me(); want = int(math.atan2(-(to_z - z), to_x - x) * 4096 / (2 * math.pi)) % 4096
+    return (want - a + 2048) % 4096 - 2048
+def face(to_x, to_z):
+    for _ in range(8):
+        d = turn(to_x, to_z)
+        if abs(d) < 150: return
+        put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(max(2, min(25, abs(d) // 36))); put(1); frames(3)
+
+def walk(room, tx, tz, near, there=lambda: False, steps=160):
+    """Walk until within `near` of (tx,tz) or there() is true. A player that does not move: an action, a step back, another try."""
+    path = []; trail = []
+    for i in range(steps):
+        x, z, a = me(); keep_alive()
+        if there() or math.hypot(tx - x, tz - z) < near: put(1); return True
+        if not path or i % 12 == 0: path = room.way(x, z, tx, tz, max(near - 200, 300))
+        while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 700: path.pop(0)
+        px, pz = path[0] if path else (tx, tz)
+        d = turn(px, pz)
+        if abs(d) > 450: put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(min(25, abs(d) // 36)); put(1)
+        else:
+            keys = 'UP+SQUARE' + ('' if abs(d) < 90 else '+LEFT' if d < 0 else '+RIGHT'); put(1, keys); frames(9)
+        trail = (trail + [(x, z)])[-6:]
+        if len(trail) == 6 and max(math.hypot(x - u, z - v) for u, v in trail) < 250:
+            put(1); h = me()[2] * 2 * math.pi / 4096; room.held.append((x + 600 * math.cos(h), z - 600 * math.sin(h)))
+            say('held at', x, z, 'in room', room.name, f'({len(room.held)})'); shot(f'held-{room.name}')
+            if len(room.held) > 8: break
+            press('CROSS', after=30); put(1, 'DOWN'); frames(20); put(1); trail = []; path = []
+    put(1); return False
+
+def place(x, z):
+    """Write the player's position (x and z, four bytes each)."""
+    for at, v in ((0x38, x), (0x40, z)):
+        for i, b in enumerate(struct.pack('<i', v)): call('write_ram', addr=hex(P + at + i), val=hex(b))
+def around(x, z, reach):
+    """Places about (x,z) and the point to face from each: on the spot and `reach` away on the four sides."""
+    yield x, z, (x + 1000, z)
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)): yield x + dx * reach, z + dz * reach, (x, z)
+
+def through(room, door):
+    """Go to the door and open it. True when the player stands where the door leads."""
+    ax, ay, az, adir = door['at']
+    arrived = lambda: math.hypot(me()[0] - ax, me()[1] - az) < 900
+    def open_it():
+        put(1); press('CROSS', after=20)
+        for _ in range(16):
+            if arrived(): frames(100); return True
+            frames(15)
+        press('CROSS', after=60)                   # a message on the way
+        return arrived()
+    near = max(door['w'], door['h']) // 2 + 500
+    for attempt in range(2):
+        walk(room, door['x'], door['z'], near, arrived)
+        face(door['x'], door['z']); put(1, 'UP'); frames(10)
+        if open_it(): return True
+        near = max(350, near - 300)
+    for reach in (0, min(door['w'], door['h']) // 2 + 300, max(door['w'], door['h']) // 2 + 300):
+        for x, z, look in around(door['x'], door['z'], reach):
+            place(x, z); frames(10); face(*look)
+            if open_it(): placed.append(f'door {room.name}'); return True
+    return False
+
+def loaded():
+    """The rooms whose collision data is somewhere in memory (a file keeps it at the offset written at byte 32 of the file)."""
+    memory = ram(0x80000000, 0x200000); found = []
+    for name, (lba, size) in FILES.items():
+        d = R['sectors'](lba, size); at = struct.unpack_from('<I', d, 32)[0]; sig = d[at + 16:at + 112]
+        if 0 < at < size - 112 and len(set(sig)) > 8 and sig in memory: found.append(name)
+    return found
+
+found = loaded(); say('rooms in memory:', found)
+if len(found) != 1: fail(f'the room being played is not told by the memory: {found}')
+way = R['chain'](ROOMS, found[0], lambda spots: any(s['kind'] == 'typewriter' for s in spots))
+x, z, a = me()
+CARD = f'{W}/saves-test/card1.mcd'; before = open(CARD, 'rb').read()
+say('player at', x, z, 'direction', a, 'chain', way)
+for here, then in zip(way, way[1:]):
+    frames(50); room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
+    say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
+    if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
+    say('passed, player at', me()[:2])
+
+room = Room(way[-1]); frames(150); shot(f'room-{way[-1]}')
+spots = ROOMS[way[-1]][1]
+for kind in ('item 30 x3', 'typewriter'):
+    spot = next(s for s in spots if s['kind'] == kind); name = kind.split()[0]
+    if not walk(room, spot['x'], spot['z'], max(spot['w'], spot['h']) // 2 + 600):
+        place(spot['x'], spot['z'] - spot['h'] // 2 - 300); placed.append(name); frames(10)
+    face(spot['x'], spot['z']); shot(f'at-{name}')
+    for i in range(8 if kind == 'typewriter' else 4):
+        press('CROSS', after=80); shot(f'{name}-{i}')
+    if kind == 'item 30 x3': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
+card = open(CARD, 'rb').read()
+print('health written', writes, 'times; position written for:', ', '.join(placed) or 'nothing')
+if b'BESLES-' not in card or card == before: fail('no new save of the game on the memory card')
+say('a save is on the memory card; player at', me()); report()
