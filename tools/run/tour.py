@@ -302,7 +302,9 @@ def through(room, door):
     def open_it():
         put(1)
         if os.environ.get('STOP_AT_DOOR') == room.name:      # for the film: keep a state in front of this door and stop there
-            say(call('savestate', slot=12, op='save')); frames(30); shot(f'at-door-{room.name}'); sys.exit(0)
+            r = call('savestate', slot=1, op='save'); say(r)          # slot 1: the program has slots 0 to 11
+            if not r.get('ok'): sys.exit('FAILED: the state in front of the door was not kept')
+            frames(30); shot(f'at-door-{room.name}'); sys.exit(0)
         press('CROSS', after=20)
         for _ in range(16):
             if arrived(): frames(100); return True

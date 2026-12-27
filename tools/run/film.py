@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """film.py <folder> <take>: one take of the film, one picture for every picture the console would show (50 a second; f0000.png and up), its
-sound (sound.wav) and take.txt, in <folder>/<take>. The buttons of TAKES are played once picture by picture, then again from the same save state
-at a stretch for the sound. Takes: shop (from the state kept in front of the gun shop's door: run STOP_AT_DOOR=100 tour.py before, with the same program), street (a
-new game, the first street), hall (loads the first save: run tour.py before).
+sound (sound.wav) and take.txt, in <folder>/<take>. A take is (buttons played before, buttons filmed): what is filmed is played once picture by
+picture, then again from the same save state at a stretch for the sound. Takes: street (a new game, the zombies of the first street), door
+and face (from the state kept in front of the gun shop's door: run STOP_AT_DOOR=100 tour.py before, with the same program), hall (the
+typewriter, after loading the first save: run tour.py before). Together under 500 pictures.
 film.py <folder> join <take> <take>...: the takes end to end in <folder>: frames/, sound.wav, take.txt.
 Start: IR=4x DIFFICULTY=easy PSX_X_DEBUG_PAUSE=1 tools/heavy_lock.sh re2-route-film tools/run/run.sh build-release tools/run/film.py work/film street"""
 import glob, os, runpy, shutil, struct, sys, time, wave
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
-# (buttons held, pictures). The player turns about 90 degrees in 25 pictures.
+# (buttons held, pictures)
+SHOTS = [('R1+CROSS', 8), ('R1', 42)]
 TAKES = {
-    'shop': [('', 25), ('CROSS', 8), ('', 470)],                       # the door, then the gun shop's owner
-    'hall': [('', 25), ('UP', 40), ('', 15), ('CROSS', 8), ('', 120), ('CROSS', 8), ('', 90)],                 # the typewriter
-    'street': [('', 50), ('R1', 50), ('R1+CROSS', 8), ('R1', 42), ('R1+CROSS', 8), ('R1', 42), ('R1+CROSS', 8), ('R1', 42), ('R1+CROSS', 8),
-               ('R1', 42), ('', 25), ('UP+SQUARE', 100), ('RIGHT', 20), ('UP+SQUARE', 100), ('', 25), ('R1', 50), ('R1+CROSS', 8),
-               ('R1', 42), ('R1+CROSS', 8), ('R1', 22)],
+    'street': ([('', 50), ('R1', 50), *SHOTS, *SHOTS, ('R1+CROSS', 8), ('R1', 32)], [('R1', 10), *SHOTS, ('', 100), ('R1', 20)]),    # zombies close
+    'door': ([('', 25), ('CROSS', 8), ('', 180)], [('', 130)]),                                                  # the gun shop's door opens
+    'face': ([('CROSS', 8), ('', 472), ('UP', 80), ('', 50)], [('', 110)]),                                      # its owner: "Qui es-tu ?"
+    'hall': ([('', 25), ('UP', 40), ('', 15)], [('CROSS', 8), ('', 62)]),                                        # the typewriter
 }
 
 OUT = os.path.abspath(sys.argv[1]); TAKE = sys.argv[2]
@@ -44,12 +45,14 @@ if TAKE == 'hall':
     runpy.run_path(f'{HERE}/load.py')              # title, "load game", the first save, the room shows
 else:
     runpy.run_path(f'{HERE}/first_room.py'); frames(100)
-    if TAKE == 'shop': ask('savestate', slot=12, op='load'); frames(60)
+    if TAKE in ('door', 'face'): ask('savestate', slot=1, op='load'); frames(60)
 r = call('pause')
 if not r.get('ok'): fail(f'no pause (PSX_X_DEBUG_PAUSE=1 is missing): {r}')
+before, shown = TAKES[TAKE]
+for keys, n in before: put(1, keys); ask('step', frames=n, wait=True)
 state('save')
 pictures = 0
-for keys, n in TAKES[TAKE]:
+for keys, n in shown:
     put(1, keys)
     for _ in range(n):
         ask('step', frames=1, wait=True); ask('screenshot_hires' if os.environ.get('IR') else 'screenshot_file', path=f'{D}/frames/f{pictures:04d}.png'); pictures += 1
@@ -58,7 +61,7 @@ def place(): return struct.unpack('<iii', ram({'1': 0x800C6A34, '2': 0x800C69CC}
 ended = place()
 def tap(): return ask('audio_wav', path=f'{W}/logs/one.wav', tap=0, start=-1, count=1)['tap_total']
 state('load'); first = tap()
-for keys, n in TAKES[TAKE]: put(1, keys); ask('step', frames=n, wait=True)
+for keys, n in shown: put(1, keys); ask('step', frames=n, wait=True)
 last = tap(); ask('audio_wav', path=f'{D}/sound.wav', tap=0, start=str(first), count=str(last - first))
 miss = call('dispatch_stats').get('miss_total'); put(1)
 open(f'{D}/take.txt', 'w').write(f'''Resident Evil 2 (France) disc {os.environ.get("DISC", "1")}, take "{TAKE}"
