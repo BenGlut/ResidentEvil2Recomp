@@ -15,6 +15,8 @@ Tested on macOS (Apple Silicon), by scripts only, no person has played it yet:
 - Claire: a new game and the first street.
 - The music of the police hall, compared with a second model of the console's sound chip playing the same notes: 0.1 dB apart.
 - Thirty minutes without a stop, with random buttons from new games, on a Mac mini M4: full speed, three times.
-- Sound in those three runs, on a real sound device at volume zero: one without a gap, two with one short gap each.
+- Sound in those three runs, on a real sound device at volume zero: one without any gap; one with one short gap, cause unknown; one with
+  one short gap when screen sharing was opened on the test computer.
+- The thirty minutes were not run on the M1.
 
 The Windows kit starts in an automated test; the Linux kit is built only. Neither was played.
