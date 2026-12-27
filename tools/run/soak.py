@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """soak.py <minutes>: play at normal speed, without a pause and without help, for <minutes>: first_room.py's way to the street, then random
 moves with the pad. A dead player comes back to the title, and a new game starts from there.
-Every 30 seconds: VBlanks a second, sound gaps, unknown code, code run by the interpreter, memory. Fails on a stop, a half minute under
+Every 30 seconds: VBlanks a second, sound gaps, unknown code, code run by the interpreter, the game's memory, and what the computer itself
+had at that moment (free and compressed memory, swap, load), so that a gap can be tied to a cause or not. Fails on a stop, a half minute under
 49 VBlanks a second (the game is PAL: 50), a sound gap, unknown code, a whole run without sound, a sound output that is not running and
 pulling, or a device that did not take as much sound as the run lasted (steps.SOUND_FLOOR): without that, "no gap" says nothing. Over SSH
 on a Mac the real device takes nothing.
 "Heard" is what the game's mix carried (the first tap): with SOUND=real the volume is 0, so the device takes silence on purpose.
 Start: tools/heavy_lock.sh re2-soak tools/run/route.sh soak.py 1     (SOAK_MINUTES, 30 by default; the number is the disc)"""
-import os, random, runpy, subprocess, sys, time
+import os, random, re, runpy, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from steps import SOUND_FLOOR, call, frame, frames, put, report, say, shot, sound_count as sound
 
@@ -22,10 +23,20 @@ def memory():
     pid = subprocess.check_output(['lsof', '-t', '-iTCP:4381', '-sTCP:LISTEN'], text=True).split()[0]
     return int(subprocess.check_output(['ps', '-o', 'rss=', '-p', pid], text=True)) // 1024
 
+def machine(before):
+    """The computer's memory and load now; the swapped pages are those written since the line before. macOS only."""
+    if sys.platform != 'darwin': return '', 0
+    s = subprocess.check_output(['vm_stat'], text=True); page = int(re.search(r'page size of (\d+)', s).group(1))
+    n = {k: int(v) for k, v in re.findall(r'^"?([^:"\n]+)"?:\s+(\d+)\.', s, re.M)}
+    swap = re.search(r'used = ([\d.,]+)M', subprocess.check_output(['sysctl', '-n', 'vm.swapusage'], text=True)).group(1)
+    mb = lambda *k: sum(n[x] for x in k) * page >> 20
+    return (f'machine: free {mb("Pages free", "Pages speculative")} MB, compressed {mb("Pages occupied by compressor")} MB, swap {swap} MB, '
+            f'swapped out +{(n["Swapouts"] - before) * page >> 20 if before else 0} MB, load {os.getloadavg()[0]:.1f}', n['Swapouts'])
+
 # (buttons, frames, weight): walking and running, turns, shots (R1 aims, CROSS fires), the action button, the inventory, and doing nothing
 MOVES = [('UP', 80, 6), ('UP+SQUARE', 80, 5), ('LEFT', 25, 3), ('RIGHT', 25, 3), ('DOWN', 40, 1), ('CROSS', 8, 4), ('R1', 40, 2),
          ('R1+CROSS', 30, 2), ('START', 8, 1), ('TRIANGLE', 8, 1), ('CIRCLE', 8, 1), ('', 100, 2)]
-t0 = last = time.time(); f0 = f1 = frame(); s0 = s1 = sound(); bad = []; n = 0; slowest = 99; games = 1
+_, swapped = machine(0); t0 = last = time.time(); f0 = f1 = frame(); s0 = s1 = sound(); bad = []; n = 0; slowest = 99; games = 1
 while time.time() - t0 < MINUTES * 60:
     if title():
         put(1); frames(50); games += 1; say('back at the title: new game', games); title, X = to_street()
@@ -33,9 +44,9 @@ while time.time() - t0 < MINUTES * 60:
     put(1, keys); frames(int(long * random.uniform(.6, 1.6))); put(1); frames(8)
     now = time.time()
     if now - last < 30: continue
-    f, snd, d = frame(), sound(), call('dispatch_stats'); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1
+    f, snd, d = frame(), sound(), call('dispatch_stats'); host, swapped = machine(swapped); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1
     print(f'{now - t0:6.0f} s  {v:5.2f} VBlanks a second  underruns {snd[0] - s1[0]}  dropped {snd[1] - s1[1]}  heard {(snd[2] - s1[2]) / 44100:5.1f} s  '
-          f'unknown {d["miss_total"]}  interpreted {call("dirty_ram_stats").get("insns_run")}  {memory()} MB  game {games}', flush=True)
+          f'unknown {d["miss_total"]}  interpreted {call("dirty_ram_stats").get("insns_run")}  {memory()} MB  game {games}  {host}', flush=True)
     if v < 49: bad.append(f'{v:.1f} VBlanks a second at {now - t0:.0f} s')
     if snd[0] != s1[0]: bad.append(f'{snd[0] - s1[0]} sound underruns before {now - t0:.0f} s')
     if d['miss_total']: bad.append('unknown code')
