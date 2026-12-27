@@ -35,8 +35,12 @@ WAY = {
     '119': [(-6800, -20600), (12900, -20600)],
     '11A': [(-5000, -800), (7000, -800)],
     '11B': [(-9400, -21400), (8700, -21700), (11300, -16200)],
-    '200': [(-13700, -20000), (-13700, -13000)],
+    '103': [(-18000, -19600), (-9000, -19100), (3000, -19500), (8000, -19700), (11500, -16500), (11100, -14000), (11700, -11600)],
+    '200': [(-13700, -20000), (-13700, -13000), (-9800, -13000), (-7500, -11750), (-5000, -9500), (-5000, -7750), (-6250, -5500),
+            (-6500, -4000), (-7750, -2750), (-9000, -1500), (-10000, -1000), (-10750, -2000)],
 }
+# Where the action button answers in the last room, found by trying the points around (EXPLORE=1).
+KNOWN = {'200': {'ribbon': [-10750, -2250], 'typewriter': [-11000, -2000]}}
 def me():
     b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
     return x, z, struct.unpack('<h', ram(P + 0x76, 2))[0] % 4096
@@ -61,6 +65,7 @@ class Room:
         n = struct.unpack_from('<I', d, at + 4)[0] - 1; self.name, self.wall, self.shape, self.held = name, [], [], []
         self.file = f'{MAPS}/disc{DISC}-{name}.json'; self.probe = EXPLORE      # may points still be tried?
         self.map = json.load(open(self.file)) if os.path.exists(self.file) else {'free': {}}
+        self.map.update(KNOWN.get(name, {}))
         self.y = height()                          # the floor the room is entered on: a point is tried at that height
         for i in range(min(n, 500)):
             x, z, w, h, flags, kind, floor = struct.unpack_from('<hhHHHHI', d, at + 16 + i * 16)
@@ -257,8 +262,9 @@ def use(room, spot, name):
     known = room.map.get(name)
     if known:
         if room.name in WAY and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 2500: follow(room)
-        if EXPLORE and name == 'ribbon': find_way(room, *known)
-        if not walk(room, known[0], known[1], 130, straight=room.name in WAY) and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 400: fail(f'{name}: the place to use it from was not reached')
+        if not walk(room, known[0], known[1], 130, straight=room.name in WAY) and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 400:
+            if EXPLORE: find_way(room, *known)
+            fail(f'{name}: the place to use it from was not reached')
         face(spot['x'], spot['z']); before = pixels(shot(f'at-{name}')); press('CROSS', after=80); return
     if not EXPLORE: fail(f'{name}: no place to use it from is known; run once with EXPLORE=1')
     reachx, reachz = spot['w'] // 2 + 900, spot['h'] // 2 + 900
