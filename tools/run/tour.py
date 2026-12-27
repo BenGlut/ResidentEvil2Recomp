@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tour.py: from the first street of a new game, walk door after door (rooms.py) to a room with a typewriter, take the ink ribbon beside
-it and save. The pad does the walking: the script reads the player's place and direction in memory, plans a way round the room's
+it and save, on the game's "facile" setting (DIFFICULTY=normal for the other one). The pad does the walking: the script reads the player's place and direction in memory, plans a way round the room's
 collision shapes and presses the buttons. Pictures in logs/shots.
 The proof of a release is this run as it is: buttons only, NO write into the game. It fails where the walk fails.
 EXPLORE=1 is for finding the way and code nobody translated, and proves nothing about playing. It maps each room with the game's own
@@ -10,7 +10,7 @@ is loaded and the way is walked with the pad. Where the walk still fails the pla
 said at the end. A run without EXPLORE walks by those maps with the pad only.
 Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one. DIRECT=1 goes to
 each door by writing the position before anything else: no walk, no map.
-To work on one room: EXPLORE=1 MAKE=1 keeps a state at the entry of every room (slot 3 for the first, and so on); LAB=<room> TRIES=3
+To work on one room: MAKE=1 keeps a state at the entry of every room (slot 3 for the first, and so on); LAB=<room> TRIES=3
 then loads that room's state and walks it as the proof does, buttons only, as many times as asked. Neither run is the proof.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
 import heapq, json, math, os, runpy, struct, sys
@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from steps import W, call, fail, frames, pixels, press, put, ram, report, same, say, shot
 
 DISC = os.environ.get('DISC', '1')
+os.environ.setdefault('DIFFICULTY', 'easy')                  # the game's own "facile", chosen with the pad on its menu
 start = runpy.run_path(f'{HERE}/first_room.py'); P = start['X'] - 0x38
 sys.argv = ['rooms', DISC]; R = runpy.run_path(f'{HERE}/rooms.py'); ROOMS = R['rooms']()
 FILES = {name[4:7]: (lba, size) for name, lba, size in R['folder'](f'PL{int(DISC) - 1}', 'RDT') if name.startswith('ROOM')}
@@ -343,7 +344,7 @@ def finish():
             shot(f'{name}-{i}'); press('CROSS', after=80)
         if name == 'ribbon': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
 
-BASE = 3; MAKE = EXPLORE and os.environ.get('MAKE') == '1'
+BASE = 3; MAKE = os.environ.get('MAKE') == '1'          # keeping a state writes nothing into the game
 if os.environ.get('LAB'):
     name = os.environ['LAB']; k = way.index(name); results = []
     for n in range(int(os.environ.get('TRIES', '3'))):

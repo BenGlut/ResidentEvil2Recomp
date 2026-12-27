@@ -41,6 +41,8 @@ for _ in range(4):
     press('DOWN')
 if u8(0x80194A66) != 1: fail('the menu does not go to "new game"')
 shot('new-game'); press('CROSS', after=60); shot('new-game-chosen')
+# The game then asks "normal / facile", side by side; DIFFICULTY=easy answers "facile".
+if os.environ.get('DIFFICULTY') == 'easy': press('RIGHT', after=20); shot('new-game-easy')
 reach('stage1', part('STAGE1', 0x8011A000, 0x8011A004), keys='CROSS CROSS START', limit=300)
 # The player's x, one word of the program's data: disc 2's program has it 0x68 lower. The street is played once UP moves it.
 X = {'1': 0x800C6A34, '2': 0x800C69CC}[DISC]
