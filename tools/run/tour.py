@@ -64,34 +64,22 @@ def enemies():
         if abs(y - h) < 900 and abs(x) < 33000 and abs(z) < 33000: out.append((math.hypot(x - x0, z - z0), x, z))
     return sorted(out)
 
-def shoot(room):
-    """Aim at the nearest (the game turns the player to it) and fire until it is no longer close."""
-    put(1, 'R1'); frames(30)
-    for i in range(7):
-        put(1, 'R1+CROSS'); frames(8); put(1, 'R1'); frames(36); keep_alive()
-        near = enemies()
-        if not near or near[0][0] > 2600: break
-    put(1); frames(10); say(f'room {room.name}: fired {i + 1} times; health {health()}')
-
 def around_enemy(room, tx, tz):
-    """A point to run to instead of (tx,tz) when an enemy stands in the way; None when the way is clear. Fire when there is no room to pass."""
-    foes = enemies()
+    """A point to run to instead of (tx,tz) when an enemy is close: of the headings about the way there, the one that keeps clear of the
+    enemies and of the walls and turns least. None when no enemy is near. No firing: standing still is what gets bitten."""
+    foes = [f for f in enemies() if f[0] < 3500]
     if not foes: return None
-    x, z, _ = me(); goal = math.hypot(tx - x, tz - z) or 1; ux, uz = (tx - x) / goal, (tz - z) / goal
-    for d, ex, ez in foes:
-        ahead = (ex - x) * ux + (ez - z) * uz; aside = abs((ex - x) * uz - (ez - z) * ux)
-        if d > 3200 or ahead < -200 or ahead > goal + 700 or aside > 1100: continue
-        sides = [(ex - uz * k * 1500, ez + ux * k * 1500) for k in (1, -1)]
-        free = [c for c in sides if not any(a - 430 < c[0] < e + 430 and b - 430 < c[1] < f + 430 for a, b, e, f in room.wall)
-                and not any(math.hypot(c[0] - u, c[1] - v) < 900 for _, u, v in foes)]
-        if d > 1000 and free: return min(free, key=lambda c: math.hypot(c[0] - tx, c[1] - tz))
-        shoot(room); return None
-    return None
-def keep_alive():
-    global writes
-    if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 200:      # an enemy can kill between two looks
-        for i, v in enumerate((200, 0)): call('write_ram', addr=hex(P + 0x156 + i), val=hex(v))
-        writes += 1
+    x, z, _ = me(); goal = math.hypot(tx - x, tz - z); base = math.atan2(tz - z, tx - x); reach = min(2200, goal + 400); best = None
+    wall = lambda u, v: any(a - 420 < u < c + 420 and b - 420 < v < e + 420 for a, b, c, e in room.wall)
+    for off in (0, 20, -20, 40, -40, 60, -60, 80, -80, 105, -105, 135, -135):
+        h = base + math.radians(off); ux, uz = math.cos(h), math.sin(h)
+        if any(wall(x + ux * r, z + uz * r) and not wall(x, z) for r in (450, 900) if r < goal): continue
+        cost = abs(off) / 60
+        for d, ex, ez in foes:
+            along = min(max((ex - x) * ux + (ez - z) * uz, 0), reach); gap = math.hypot(ex - x - ux * along, ez - z - uz * along)
+            cost += max(0, 1500 - gap) / 1500 * 6 * (1 if d < 2500 else 0.4)
+        if best is None or cost < best[0]: best = (cost, x + ux * reach, z + uz * reach)
+    return best[1:] if best else None
 
 class Room:
     """What the script knows of a room: its collision entries on the ground floor, and the places where the player was really held.
@@ -167,7 +155,7 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
         if health() < was:                          # bitten: shake, then deal with it
             say(f'room {room.name}: bitten at {x},{z}; health {health()}')
             for j in range(30): put(1, 'LEFT+CROSS' if j % 2 else 'RIGHT'); frames(3)
-            put(1); frames(20); shoot(room); trail = []
+            put(1); frames(4); trail = []
         was = health()
         if there() or math.hypot(tx - x, tz - z) < near: put(1); return True
         if straight: path = [(tx, tz)]
@@ -265,12 +253,16 @@ def through(room, door):
     near = max(door['w'], door['h']) // 2 + 500; up = -1800 * door['floor']
     entry = ram(P, 0x200)                          # to say what changed if the door stays shut
     if EXPLORE and not DIRECT and room.name not in WAY: map_way(room, door['x'], door['z'], max(near - 200, 200))
-    for attempt in range(0 if DIRECT else 2):
+    for attempt in range(0 if DIRECT else 5):
         if room.name in WAY and attempt == 0: follow(room, arrived)
+        elif attempt:                              # an enemy at the door: shake it off, step back, come again
+            for j in range(20): put(1, 'LEFT+CROSS' if j % 2 else 'RIGHT'); frames(3)
+            put(1, 'DOWN'); frames(20); put(1)
         walk(room, door['x'], door['z'], near, arrived, straight=room.name in WAY)
         face(door['x'], door['z']); put(1, 'UP'); frames(10)
         if open_it(): return True
         near = max(350, near - 300)
+        say(f'room {room.name}: the door did not open; player at {me()[:2]}, health {health()}'); shot(f'shut-{room.name}')
     for reach in (0, min(door['w'], door['h']) // 2 + 300, max(door['w'], door['h']) // 2 + 300):
         for x, z, look in around(door['x'], door['z'], reach):
             keep_alive(); place(x, z, up); frames(10); face(*look)
