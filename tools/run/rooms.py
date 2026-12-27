@@ -34,7 +34,7 @@ def rooms():
             if d[i] == 0x3B and d[i + 2] == 1:
                 x, z, w, h, nx, ny, nz, ndir = struct.unpack_from('<hhHHhhhh', d, i + 6); stage, rm = d[i + 22], d[i + 23]
                 if stage < 7 and rm < 0x30 and 0 < w < 8000 and 0 < h < 8000 and d[i + 1] < 32:
-                    doors.append(dict(to=f'{stage + 1}{rm:02X}', x=x + w // 2, z=z + h // 2, w=w, h=h, at=(nx, ny, nz, ndir), cut=d[i + 24], key=d[i + 29]))
+                    doors.append(dict(to=f'{stage + 1}{rm:02X}', x=x + w // 2, z=z + h // 2, w=w, h=h, at=(nx, ny, nz, ndir), cut=d[i + 24], key=d[i + 29], floor=d[i + 4]))
             elif d[i] == 0x2C and d[i + 2] in (9, 10):
                 x, z, w, h = struct.unpack_from('<hhHH', d, i + 6)
                 if 0 < w < 8000 and 0 < h < 8000 and d[i + 1] < 32:

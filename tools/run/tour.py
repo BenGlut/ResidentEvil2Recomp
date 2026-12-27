@@ -28,6 +28,7 @@ def still():
     for _ in range(20):
         a = me()[:2]; frames(4)
         if me()[:2] == a: return
+def height(): return struct.unpack('<i', ram(P + 0x3C, 4))[0]      # up is negative, 1800 a floor
 def keep_alive():
     global writes
     if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 200:      # an enemy can kill between two looks
@@ -43,6 +44,7 @@ class Room:
         n = struct.unpack_from('<I', d, at + 4)[0] - 1; self.name, self.wall, self.shape, self.held = name, [], [], []
         self.file = f'{MAPS}/disc{DISC}-{name}.json'
         self.map = json.load(open(self.file)) if os.path.exists(self.file) else {'free': {}}
+        self.y = height()                          # the floor the room is entered on: a point is tried at that height
         for i in range(min(n, 500)):
             x, z, w, h, flags, kind, floor = struct.unpack_from('<hhHHHHI', d, at + 16 + i * 16)
             if floor & 1 and flags: (self.wall if flags & 0x7F == 0 else self.shape).append((x, z, x + w, z + h))
@@ -79,8 +81,8 @@ class Room:
         key = f'{cell[0]},{cell[1]}'
         if key not in self.map['free']:
             if not EXPLORE: return False
-            if getattr(self, 'home', None) is None: put(1); still(); self.home = me()[:2]
-            x, z = cell[0] * GRID, cell[1] * GRID; keep_alive(); place(x, z); frames(3); probes += 1
+            if getattr(self, 'home', None) is None: put(1); still(); self.home = (*me()[:2], height())
+            x, z = cell[0] * GRID, cell[1] * GRID; keep_alive(); place(x, z, self.y); frames(3); probes += 1
             px, pz, _ = me(); self.map['free'][key] = int(abs(px - x) < 40 and abs(pz - z) < 40)
         return self.map['free'][key]
     def back(self):
@@ -118,10 +120,11 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160):
             press('CROSS', after=30); put(1, 'DOWN'); frames(20); put(1); trail = []; path = []
     put(1); return False
 
-def place(x, z):
-    """Write the player's position (x and z, four bytes each). Only when exploring."""
+def place(x, z, y=None):
+    """Write the player's position (x, z and the height when given, four bytes each). Only when exploring. A point on stairs changes the
+    height, and a door only opens from its own floor: the height is written again with the place."""
     if not EXPLORE: fail(f'the walk did not get there and this run writes nothing (player at {me()[:2]}, wanted {x},{z}); EXPLORE=1 to go on')
-    for at, v in ((0x38, x), (0x40, z)):
+    for at, v in ((0x38, x), (0x40, z)) + (((0x3C, y),) if y is not None else ()):
         for i, b in enumerate(struct.pack('<i', v)): call('write_ram', addr=hex(P + at + i), val=hex(b))
 def around(x, z, reach):
     """Places about (x,z) and the point to face from each: on the spot and `reach` away on the four sides."""
@@ -139,7 +142,7 @@ def through(room, door):
             keep_alive(); frames(15)
         press('CROSS', after=60)                   # a message on the way
         return arrived()
-    near = max(door['w'], door['h']) // 2 + 500
+    near = max(door['w'], door['h']) // 2 + 500; up = -1800 * door['floor']
     for attempt in range(2):
         walk(room, door['x'], door['z'], near, arrived)
         face(door['x'], door['z']); put(1, 'UP'); frames(10)
@@ -147,11 +150,11 @@ def through(room, door):
         near = max(350, near - 300)
     for reach in (0, min(door['w'], door['h']) // 2 + 300, max(door['w'], door['h']) // 2 + 300):
         for x, z, look in around(door['x'], door['z'], reach):
-            keep_alive(); place(x, z); frames(10); face(*look)
+            keep_alive(); place(x, z, up); frames(10); face(*look)
             if open_it(): placed.append(f'door {room.name}'); return True
     if EXPLORE:                                    # say what the game does, so the next try is not blind
         def now(): b = struct.unpack('<iii', ram(P + 0x38, 12)); return (*b, me()[2], struct.unpack('<h', ram(P + 0x156, 2))[0])
-        place(door['x'], door['z']); frames(10); face(door['x'] + 1000, door['z'])
+        place(door['x'], door['z'], up); frames(10); face(door['x'] + 1000, door['z'])
         say('at the door (x, y, z, direction, health):', now()); shot('door-here')
         for keys in ('UP', 'DOWN', 'LEFT', 'CROSS'):
             keep_alive(); put(1, keys); frames(12); put(1); frames(6); say('after', keys, now(), 'arrived', arrived()); shot(f'door-after-{keys}')
@@ -187,7 +190,7 @@ def use(room, spot, name):
     cells.sort(key=lambda c: math.hypot(c[0] * GRID - spot['x'], c[1] * GRID - spot['z']))
     for c in cells:
         if not room.free(c): continue
-        room.home = None; x, z = c[0] * GRID, c[1] * GRID; keep_alive(); place(x, z); frames(3); face(spot['x'], spot['z']); frames(6)
+        room.home = None; x, z = c[0] * GRID, c[1] * GRID; keep_alive(); place(x, z, room.y); frames(3); face(spot['x'], spot['z']); frames(6)
         before = pixels(shot('before')); press('CROSS', after=60)
         if not same(before, pixels(shot('after')), 0.04):
             room.map[name] = [x, z]; room.keep(); say(name, 'answers at', x, z); shot(f'found-{name}'); return
