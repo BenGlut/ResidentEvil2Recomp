@@ -3,7 +3,7 @@
 sound (sound.wav) and take.txt, in <folder>/<take>. The buttons of TAKES are played once picture by picture, then again from the same save state
 at a stretch for the sound. Takes: hall (loads the first save: run tour.py before), street (a new game, the first street).
 film.py <folder> join <take> <take>...: the takes end to end in <folder>: frames/, sound.wav, take.txt.
-Start: PSX_X_DEBUG_PAUSE=1 tools/heavy_lock.sh re2-route-film tools/run/run.sh build-release tools/run/film.py work/film street"""
+Start: IR=4x DIFFICULTY=easy PSX_X_DEBUG_PAUSE=1 tools/heavy_lock.sh re2-route-film tools/run/run.sh build-release tools/run/film.py work/film street"""
 import glob, os, runpy, shutil, struct, sys, time, wave
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
@@ -34,7 +34,7 @@ def ask(cmd, **kw):
     if not r.get('ok'): fail(f'{cmd}: {r}')
     return r
 def state(op):
-    ask('savestate', slot=3, op=op); ask('step', frames=2, wait=True); end = time.time() + 20
+    ask('savestate', slot=2, op=op); ask('step', frames=2, wait=True); end = time.time() + 20
     while call('savestate_status').get('pending'):
         if time.time() > end: fail(f'state {op} never happened')
         time.sleep(0.05)
@@ -50,7 +50,7 @@ pictures = 0
 for keys, n in TAKES[TAKE]:
     put(1, keys)
     for _ in range(n):
-        ask('step', frames=1, wait=True); ask('screenshot_file', path=f'{D}/frames/f{pictures:04d}.png'); pictures += 1
+        ask('step', frames=1, wait=True); ask('screenshot_hires' if os.environ.get('IR') else 'screenshot_file', path=f'{D}/frames/f{pictures:04d}.png'); pictures += 1
     say(f'picture {pictures}: held {keys or "nothing"}')
 def place(): return struct.unpack('<iii', ram({'1': 0x800C6A34, '2': 0x800C69CC}[os.environ.get('DISC', '1')], 12))
 ended = place()
@@ -61,6 +61,7 @@ last = tap(); ask('audio_wav', path=f'{D}/sound.wav', tap=0, start=str(first), c
 miss = call('dispatch_stats').get('miss_total'); put(1)
 open(f'{D}/take.txt', 'w').write(f'''Resident Evil 2 (France) disc {os.environ.get("DISC", "1")}, take "{TAKE}"
 pictures: {pictures}, every picture the console would show, 50 a second
+internal resolution: {os.environ.get('IR', 'native')}
 sound: 44100 Hz stereo, {last - first} samples ({(last - first) / 44100:.2f} s), the same buttons played again from the same save state
 played by a script, not a person, buttons only
 second play ends at the same place: {"yes" if place() == ended else "no"}
