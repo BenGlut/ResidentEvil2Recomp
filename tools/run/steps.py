@@ -24,9 +24,13 @@ def say(*a): print(f'{time.time() - T0:6.1f}s frame {frame()}', *a, flush=True)
 def shot(name):
     global _n; _n += 1; p = f'{OUT}/{_n:03d}-{name}.png'
     if os.path.exists(p): os.remove(p)
-    picture(p); end = time.time() + 5                                                    # the game writes it with its next picture
+    picture(p); end = time.time() + 5; asked = None                                      # the game writes it with its next picture
     while time.time() < end:
         if os.path.exists(p) and open(p, 'rb').read()[-8:-4] == b'IEND': return p
+        # The window does not draw again a screen that does not change, so no window picture comes: take the game's video memory instead.
+        if asked is None and time.time() > end - 3:
+            asked = frame(); call('screenshot_file', path=p)
+            say(f'the window drew no new picture: {name} is taken from the video memory')
         time.sleep(0.02)
     sys.exit(f'FAILED: no picture {p}')
 def fail(why):
