@@ -22,6 +22,20 @@ FILES = {name[4:7]: (lba, size) for name, lba, size in R['folder'](f'PL{int(DISC
 writes = 0; placed = []; probes = 0; EXPLORE = os.environ.get('EXPLORE') == '1'; DIRECT = EXPLORE and os.environ.get('DIRECT') == '1'
 MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 
+# Points to run through, room by room (disc 1), read off the drawing of each room's collision shapes: the path finder does not see that an
+# alley goes over two flights of stairs, and a zombie that stood on a point made it look closed. A room not named here is mapped and searched.
+WAY = {
+    '100': [(11500, -1850), (1600, -1200), (-8250, -1200), (-12850, -2700), (-16150, -2950), (-16800, -6100), (-17130, -10100),
+            (-17130, -15300), (-18100, -18500)],
+    '101': [(-18000, -13700), (-20100, -17200), (-21100, -19650), (-21100, -22800), (-23100, -23500)],
+    '102': [(-18000, 20200), (-12800, 20200), (-12800, 15000), (-24000, 15200)],
+    '118': [(-9900, -5500), (-9900, -15500), (-9900, -19600), (-20800, -19600), (-20800, -8500), (-20800, -6500), (-24500, -6500),
+            (-24500, -12000), (-24600, -23500)],
+    '119': [(-6800, -20600), (12900, -20600)],
+    '11A': [(-5000, -800), (7000, -800)],
+    '11B': [(-9400, -21400), (8700, -21700), (11300, -16200)],
+    '200': [(-13700, -20000), (-13700, -13000), (-19500, -10000), (-19500, -2000)],
+}
 def me():
     b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
     return x, z, struct.unpack('<h', ram(P + 0x76, 2))[0] % 4096
@@ -101,13 +115,16 @@ def face(to_x, to_z):
         if abs(d) < 150: return
         put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(max(2, min(25, abs(d) // 36))); put(1); frames(3)
 
-def walk(room, tx, tz, near, there=lambda: False, steps=160):
-    """Walk until within `near` of (tx,tz) or there() is true. A player that does not move: an action, a step back, another try."""
-    path = []; trail = []
+def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
+    """Walk until within `near` of (tx,tz) or there() is true. A player that does not move: an action (stairs, a box to climb, a zombie to
+    shake off), a step back, another try; going straight, also a step to one side, then the other."""
+    path = []; trail = []; stuck = 0
     for i in range(steps):
         x, z, a = me(); keep_alive()
         if there() or math.hypot(tx - x, tz - z) < near: put(1); return True
-        if not path or i % 12 == 0: path = room.way(x, z, tx, tz, max(near - 200, 200))
+        if straight: path = [(tx, tz)]
+        elif not path or i % 12 == 0: path = room.way(x, z, tx, tz, max(near - 200, 200))
+        if i % 8 == 0: say(f'  room {room.name}: at {x},{z} height {height()}, to {int(tx)},{int(tz)}')
         while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 500: path.pop(0)
         px, pz = path[0] if path else (tx, tz)
         d = turn(px, pz)
@@ -117,10 +134,22 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160):
         trail = (trail + [(x, z)])[-6:]
         if len(trail) == 6 and max(math.hypot(x - u, z - v) for u, v in trail) < 250:
             put(1); h = me()[2] * 2 * math.pi / 4096; room.held.append((x + 600 * math.cos(h), z - 600 * math.sin(h)))
-            say('held at', x, z, 'in room', room.name, f'({len(room.held)})'); shot(f'held-{room.name}')
-            if len(room.held) > 8: break
-            press('CROSS', after=30); put(1, 'DOWN'); frames(20); put(1); trail = []; path = []
+            stuck += 1; say('held at', x, z, 'in room', room.name, f'({stuck})'); shot(f'held-{room.name}')
+            if stuck > 8: break
+            press('CROSS', after=45); put(1, 'DOWN'); frames(20); put(1); trail = []; path = []
+            if straight and stuck > 1: put(1, 'LEFT' if stuck % 2 else 'RIGHT'); frames(22); put(1, 'UP+SQUARE'); frames(20); put(1)
     put(1); return False
+
+def follow(room, there=lambda: False):
+    """Run through the room's points. Starts from the nearest of them that is ahead, so a run can be taken up again."""
+    points = WAY[room.name]; x, z, a = me()
+    first = min(range(len(points)), key=lambda k: math.hypot(points[k][0] - x, points[k][1] - z))
+    if math.hypot(points[first][0] - x, points[first][1] - z) > 1500: first = 0
+    for k in range(first, len(points)):
+        if not walk(room, *points[k], 600, there, straight=True):
+            say(f'room {room.name}: point {k} {points[k]} was not reached; player at {me()[:2]}'); shot(f'point-{room.name}-{k}'); return False
+        if there(): break
+    return True
 
 def place(x, z, y=None):
     """Write the player's position (x, z and the height when given, four bytes each). Only when exploring. A point on stairs changes the
@@ -153,9 +182,10 @@ def through(room, door):
         return arrived()
     near = max(door['w'], door['h']) // 2 + 500; up = -1800 * door['floor']
     entry = ram(P, 0x200)                          # to say what changed if the door stays shut
-    if EXPLORE and not DIRECT: map_way(room, door['x'], door['z'], max(near - 200, 200))
+    if EXPLORE and not DIRECT and room.name not in WAY: map_way(room, door['x'], door['z'], max(near - 200, 200))
     for attempt in range(0 if DIRECT else 2):
-        walk(room, door['x'], door['z'], near, arrived)
+        if room.name in WAY and attempt == 0: follow(room, arrived)
+        walk(room, door['x'], door['z'], near, arrived, straight=room.name in WAY)
         face(door['x'], door['z']); put(1, 'UP'); frames(10)
         if open_it(): return True
         near = max(350, near - 300)
@@ -194,7 +224,8 @@ def use(room, spot, name):
     exploring and it knows none, try the free points around, nearest first, facing the spot."""
     known = room.map.get(name)
     if known:
-        if not walk(room, known[0], known[1], 130) and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 400: fail(f'{name}: the place to use it from was not reached')
+        if room.name in WAY and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 2500: follow(room)
+        if not walk(room, known[0], known[1], 130, straight=room.name in WAY) and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 400: fail(f'{name}: the place to use it from was not reached')
         face(spot['x'], spot['z']); before = pixels(shot(f'at-{name}')); press('CROSS', after=80); return
     if not EXPLORE: fail(f'{name}: no place to use it from is known; run once with EXPLORE=1')
     reachx, reachz = spot['w'] // 2 + 900, spot['h'] // 2 + 900
@@ -228,7 +259,7 @@ room = Room(way[-1]); shot(f'room-{way[-1]}')
 spots = ROOMS[way[-1]][1]
 for kind in ('item 30 x3', 'typewriter'):
     spot = next(s for s in spots if s['kind'] == kind); name = 'ribbon' if kind.startswith('item') else 'typewriter'
-    if EXPLORE and not DIRECT and name in room.map: map_way(room, *room.map[name], 200)
+    if EXPLORE and not DIRECT and name in room.map and room.name not in WAY: map_way(room, *room.map[name], 200)
     use(room, spot, name)
     for i in range(8 if name == 'typewriter' else 3):
         shot(f'{name}-{i}'); press('CROSS', after=80)
