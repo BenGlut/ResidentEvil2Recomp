@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """tour.py: from the first street of a new game, walk door after door (rooms.py) to a room with a typewriter, take the ink ribbon beside
 it and save. The pad does the walking: the script reads the player's place and direction in memory, plans a way round the room's
-collision shapes (all taken as rectangles) and presses the buttons. Two kinds of write into the game, both counted and said at the end: health is put back to 200 when it
-falls under 80, and where the walk fails (some rooms have collision shapes this script cannot read) the player is put in front of the door,
-the item or the typewriter by writing its position. Doors, rooms, items and the save are the game's own. Pictures in logs/shots. Fails when a door or the save is not reached.
+collision shapes and presses the buttons. Pictures in logs/shots.
+The proof of a release is this run as it is: buttons only, NO write into the game. It fails where the walk fails.
+EXPLORE=1 is for finding the way and code nobody translated, and proves nothing about playing: health is put back to 200 when it falls
+under 80, and where the walk fails the player is put in front of the door, the item or the typewriter by writing its position. Both are
+counted and said at the end.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
 import heapq, math, os, runpy, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -13,14 +15,14 @@ DISC = os.environ.get('DISC', '1')
 start = runpy.run_path(f'{HERE}/first_room.py'); P = start['X'] - 0x38
 sys.argv = ['rooms', DISC]; R = runpy.run_path(f'{HERE}/rooms.py'); ROOMS = R['rooms']()
 FILES = {name[4:7]: (lba, size) for name, lba, size in R['folder'](f'PL{int(DISC) - 1}', 'RDT') if name.startswith('ROOM')}
-writes = 0; placed = []
+writes = 0; placed = []; EXPLORE = os.environ.get('EXPLORE') == '1'
 
 def me():
     b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
     return x, z, struct.unpack('<h', ram(P + 0x76, 2))[0] % 4096
 def keep_alive():
     global writes
-    if struct.unpack('<h', ram(P + 0x156, 2))[0] < 80:
+    if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 80:
         for i, v in enumerate((200, 0)): call('write_ram', addr=hex(P + 0x156 + i), val=hex(v))
         writes += 1
 
@@ -88,7 +90,8 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160):
     put(1); return False
 
 def place(x, z):
-    """Write the player's position (x and z, four bytes each)."""
+    """Write the player's position (x and z, four bytes each). Only when exploring."""
+    if not EXPLORE: fail(f'the walk did not get there and this run writes nothing (player at {me()[:2]}, wanted {x},{z}); EXPLORE=1 to go on')
     for at, v in ((0x38, x), (0x40, z)):
         for i, b in enumerate(struct.pack('<i', v)): call('write_ram', addr=hex(P + at + i), val=hex(b))
 def around(x, z, reach):
@@ -150,6 +153,9 @@ for kind in ('item 30 x3', 'typewriter'):
         press('CROSS', after=80); shot(f'{name}-{i}')
     if kind == 'item 30 x3': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
 card = open(CARD, 'rb').read()
-print('health written', writes, 'times; position written for:', ', '.join(placed) or 'nothing')
+print(f'writes into the game: health {writes}, position {len(placed)}', ' '.join(placed))
+if not EXPLORE and (writes or placed): fail('a run that proves playing wrote into the game')
 if b'BESLES-' not in card or card == before: fail('no new save of the game on the memory card')
-say('a save is on the memory card; player at', me()); report()
+x, z, angle = me(); say('a save is on the memory card; player at', x, z)
+open(f'{W}/logs/saved-{DISC}.txt', 'w').write(f'{way[-1]} {x} {z}\n')     # load.py looks for this place
+report()
