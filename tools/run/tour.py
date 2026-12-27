@@ -60,15 +60,15 @@ def health(): return struct.unpack('<h', ram(P + 0x156, 2))[0]
 # The enemies (read only; disc 1): a table of pointers to their records, laid out as the player's (place at 0x38, health at 0x156).
 # An unused entry points to EM_NONE. Bit 0 of a record's first byte: in the room. A zombie whose health is under 0 is dead.
 EM_TABLE, EM_NONE = 0x800C6C20, 0x800CB050
-def enemies():
-    """(distance, x, z, health, record) of the enemies on the player's floor that are not dead, nearest first."""
+def enemies(any_floor=False):
+    """(distance, x, z, health, record) of the enemies on the player's floor (or any) that are not dead, nearest first."""
     x0, z0, _ = me(); h = height(); out = []
     for q in struct.unpack('<16I', ram(EM_TABLE, 64)):
         if q == EM_NONE or not 0x80100000 <= q < 0x801FF000: continue
         b = ram(q, 0x158)
         if not b[0] & 1: continue
         x, y, z = struct.unpack_from('<iii', b, 0x38); hp = struct.unpack_from('<h', b, 0x156)[0]
-        if abs(y - h) < 900 and abs(x) < 33000 and abs(z) < 33000 and not -500 < hp < 0: out.append((math.hypot(x - x0, z - z0), x, z, hp, q))
+        if (any_floor or abs(y - h) < 900) and abs(x) < 33000 and abs(z) < 33000 and not -500 < hp < 0: out.append((math.hypot(x - x0, z - z0), x, z, hp, q))
     return sorted(out)
 
 def threats(room, px, pz):
@@ -227,17 +227,27 @@ def face_way(way):
         if abs(d) < 48: return
         put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(max(1, min(20, abs(d) // 41))); put(1); frames(3)
 
+def clear_below(room):
+    """From the top of a box: shoot down the zombies standing about it, each until it falls, before getting down."""
+    spent = 0; before = health()
+    while spent < 40 and health() >= before:
+        near = [t for t in enemies(any_floor=True) if t[0] < 4000 and 0 <= t[3] <= 300 and shots.get(t[4], 0) < 24]
+        if not near: break
+        d, ex, ez, hp, q = near[0]; face(ex, ez); put(1, 'R1'); frames(24)
+        for _ in range(4):
+            put(1, 'R1+DOWN'); frames(3); put(1, 'R1+DOWN+CROSS'); frames(8); put(1, 'R1+DOWN'); frames(32); shots[q] = shots.get(q, 0) + 1; spent += 1
+        put(1); frames(8)
+    put(1); shot(f'shot-{room.name}')
+    say(f'room {room.name}: cleared from above with {spent} shots; left {[(int(d), hp) for d, _, _, hp, _ in enemies(any_floor=True) if d < 4000]}')
+
 def climb(room, ways, at):
     """Onto a box or down from it: face the way exactly, a step to the edge, the action button, until the height changes. The game does not
-    let the player down onto a zombie: from up there, aim low and shoot a few times before the next try."""
+    let the player down onto a zombie: from up there, shoot them first."""
     h = height()
     ways = ways if isinstance(ways, tuple) else (ways,)
     for attempt in range(8):
         way = ways[attempt % len(ways)]
-        if attempt and h != 0:
-            put(1, 'R1'); frames(30)
-            for shot_ in range(3): put(1, 'R1+DOWN+CROSS'); frames(10); put(1, 'R1+DOWN'); frames(40); keep_alive()
-            put(1); frames(20); shot(f'shot-{room.name}')
+        if h != 0: clear_below(room)                                           # the game does not let the player down onto a zombie
         if attempt and at and math.hypot(me()[0] - at[0], me()[1] - at[1]) > 300: walk(room, *at, 300, steps=10, straight=True)
         face_way(way)
         put(1, 'UP'); frames(24); put(1); frames(4); press('CROSS', after=150); keep_alive()
