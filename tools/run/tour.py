@@ -3,19 +3,22 @@
 it and save. The pad does the walking: the script reads the player's place and direction in memory, plans a way round the room's
 collision shapes and presses the buttons. Pictures in logs/shots.
 The proof of a release is this run as it is: buttons only, NO write into the game. It fails where the walk fails.
-EXPLORE=1 is for finding the way and code nobody translated, and proves nothing about playing: health is put back to 200 when it falls
-under 80, and where the walk fails the player is put in front of the door, the item or the typewriter by writing its position. Both are
-counted and said at the end.
+EXPLORE=1 is for finding the way and code nobody translated, and proves nothing about playing. It maps each room with the game's own
+collision (the player is put on a point; a point the game does not push them off is free), keeps the maps and the places where the action
+button answers in logs/maps, and writes health back to 200 when it falls under 80. Where the walk still fails the player is put in front
+of the door. All writes are counted and said at the end. A run without EXPLORE walks by those maps with the pad only.
+RESUME=1 (with EXPLORE=1) starts in the last room, from the state the run before kept in slot 1.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
-import heapq, math, os, runpy, struct, sys
+import heapq, json, math, os, runpy, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from steps import W, call, fail, frames, press, put, ram, report, say, shot
+from steps import W, call, fail, frames, pixels, press, put, ram, report, same, say, shot
 
 DISC = os.environ.get('DISC', '1')
 start = runpy.run_path(f'{HERE}/first_room.py'); P = start['X'] - 0x38
 sys.argv = ['rooms', DISC]; R = runpy.run_path(f'{HERE}/rooms.py'); ROOMS = R['rooms']()
 FILES = {name[4:7]: (lba, size) for name, lba, size in R['folder'](f'PL{int(DISC) - 1}', 'RDT') if name.startswith('ROOM')}
-writes = 0; placed = []; EXPLORE = os.environ.get('EXPLORE') == '1'
+writes = 0; placed = []; probes = 0; EXPLORE = os.environ.get('EXPLORE') == '1'
+MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 
 def me():
     b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
@@ -33,6 +36,8 @@ class Room:
     def __init__(self, name):
         d = R['sectors'](*FILES[name]); at = struct.unpack_from('<I', d, 32)[0]
         n = struct.unpack_from('<I', d, at + 4)[0] - 1; self.name, self.wall, self.shape, self.held = name, [], [], []
+        self.file = f'{MAPS}/disc{DISC}-{name}.json'
+        self.map = json.load(open(self.file)) if os.path.exists(self.file) else {'free': {}}
         for i in range(min(n, 500)):
             x, z, w, h, flags, kind, floor = struct.unpack_from('<hhHHHHI', d, at + 16 + i * 16)
             if floor & 1 and flags: (self.wall if flags & 0x7F == 0 else self.shape).append((x, z, x + w, z + h))
@@ -40,24 +45,43 @@ class Room:
         """Points to walk to, from (sx,sz) to within `near` of (tx,tz): A* on a grid. Walls and the places where the player was held are
         closed (but not within 900 of the player: a door often puts them against a wall), another shape costs eight times as much (a
         circle read as a rectangle leaves room beside it). When no point that near can be reached (a desk, a counter), farther will do."""
-        G = 250; start = (round(sx / G), round(sz / G))
+        G = GRID; start = (round(sx / G), round(sz / G))
         inside = lambda boxes, x, z, r: any(a - r < x < c + r and b - r < z < e + r for a, b, c, e in boxes)
-        for reach in (near, near + 600, near + 1400):
+        for reach in (near, near + 300, near + 800, near + 1600):
             seen = {start: None}; heap = [(0, 0, start)]; cost = {start: 0}
             while heap and len(seen) < 80000:
                 _, c, n = heapq.heappop(heap)
                 if math.hypot(n[0] * G - tx, n[1] * G - tz) < reach:
                     out = []
                     while n: out.append((n[0] * G, n[1] * G)); n = seen[n]
-                    return out[::-1][1:]
+                    self.back(); self.keep(); return out[::-1][1:]
                 for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
                     m = (n[0] + dx, n[1] + dz); x, z = m[0] * G, m[1] * G
-                    if abs(x) > 33000 or abs(z) > 33000 or (math.hypot(x - sx, z - sz) > 900 and inside(self.wall, x, z, 420)): continue
-                    if any(math.hypot(x - u, z - v) < 350 for u, v in self.held): continue
-                    k = c + (1.4 if dx and dz else 1) * (8 if inside(self.shape, x, z, 350) else 1)
+                    if abs(x) > 33000 or abs(z) > 33000: continue
+                    if any(math.hypot(x - u, z - v) < 300 for u, v in self.held): continue
+                    if EXPLORE or self.map['free']:
+                        if not self.free(m): continue
+                        k = c + (1.4 if dx and dz else 1)
+                    else:
+                        if math.hypot(x - sx, z - sz) > 900 and inside(self.wall, x, z, 420): continue
+                        k = c + (1.4 if dx and dz else 1) * (8 if inside(self.shape, x, z, 350) else 1)
                     if k >= cost.get(m, 1e18): continue
                     cost[m] = k; seen[m] = n; heapq.heappush(heap, (k + math.hypot(x - tx, z - tz) / G, k, m))
-        say('no way found in room', self.name, 'from', sx, sz, 'to', tx, tz); return [(tx, tz)]
+        self.back(); self.keep(); say('no way found in room', self.name, 'from', sx, sz, 'to', tx, tz); return [(tx, tz)]
+    def free(self, cell):
+        """Is this point of the grid free? From the map; a point not on it is tried when exploring, else taken as closed."""
+        global probes
+        key = f'{cell[0]},{cell[1]}'
+        if key not in self.map['free']:
+            if not EXPLORE: return False
+            if getattr(self, 'home', None) is None: self.home = me()[:2]; put(1)
+            x, z = cell[0] * GRID, cell[1] * GRID; keep_alive(); place(x, z); frames(3); probes += 1
+            px, pz, _ = me(); self.map['free'][key] = int(abs(px - x) < 40 and abs(pz - z) < 40)
+        return self.map['free'][key]
+    def back(self):
+        if getattr(self, 'home', None) is not None: place(*self.home); frames(3); self.home = None
+    def keep(self):
+        if EXPLORE: json.dump(self.map, open(self.file, 'w'))
 
 def turn(to_x, to_z):
     x, z, a = me(); want = int(math.atan2(-(to_z - z), to_x - x) * 4096 / (2 * math.pi)) % 4096
@@ -74,8 +98,8 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160):
     for i in range(steps):
         x, z, a = me(); keep_alive()
         if there() or math.hypot(tx - x, tz - z) < near: put(1); return True
-        if not path or i % 12 == 0: path = room.way(x, z, tx, tz, max(near - 200, 300))
-        while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 700: path.pop(0)
+        if not path or i % 12 == 0: path = room.way(x, z, tx, tz, max(near - 200, 200))
+        while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 500: path.pop(0)
         px, pz = path[0] if path else (tx, tz)
         d = turn(px, pz)
         if abs(d) > 450: put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(min(25, abs(d) // 36)); put(1)
@@ -136,25 +160,49 @@ way = R['chain'](ROOMS, found[0], lambda spots: any(s['kind'] == 'typewriter' fo
 x, z, a = me()
 CARD = f'{W}/saves-test/card1.mcd'; before = open(CARD, 'rb').read()
 say('player at', x, z, 'direction', a, 'chain', way)
-for here, then in zip(way, way[1:]):
-    frames(50); room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
-    say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
-    if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
-    say('passed, player at', me()[:2])
+def use(room, spot, name):
+    """Stand where the action button answers for this spot and press it once. Walking with the pad to the place the map knows; when
+    exploring and it knows none, try the free points around, nearest first, facing the spot."""
+    known = room.map.get(name)
+    if known:
+        if not walk(room, known[0], known[1], 130) and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 400: fail(f'{name}: the place to use it from was not reached')
+        face(spot['x'], spot['z']); before = pixels(shot(f'at-{name}')); press('CROSS', after=80); return
+    if not EXPLORE: fail(f'{name}: no place to use it from is known; run once with EXPLORE=1')
+    reachx, reachz = spot['w'] // 2 + 900, spot['h'] // 2 + 900
+    cells = [(i, j) for i in range((spot['x'] - reachx) // GRID, (spot['x'] + reachx) // GRID + 1)
+             for j in range((spot['z'] - reachz) // GRID, (spot['z'] + reachz) // GRID + 1) if (i + j) % 2 == 0]
+    cells.sort(key=lambda c: math.hypot(c[0] * GRID - spot['x'], c[1] * GRID - spot['z']))
+    for c in cells:
+        if not room.free(c): continue
+        room.home = None; x, z = c[0] * GRID, c[1] * GRID; keep_alive(); place(x, z); frames(3); face(spot['x'], spot['z']); frames(6)
+        before = pixels(shot('before')); press('CROSS', after=60)
+        if not same(before, pixels(shot('after')), 0.04):
+            room.map[name] = [x, z]; room.keep(); say(name, 'answers at', x, z); shot(f'found-{name}'); return
+    room.keep(); fail(f'{name}: the button answers nowhere around it')
 
-room = Room(way[-1]); frames(150); shot(f'room-{way[-1]}')
+if os.environ.get('RESUME') == '1':
+    if not EXPLORE: fail('RESUME is for exploring')
+    r = call('savestate', slot=1, op='load'); say('state', r); frames(150)
+else:
+    for here, then in zip(way, way[1:]):
+        frames(50); room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
+        say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
+        if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
+        say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
+    frames(150)
+    if EXPLORE: say('state kept', call('savestate', slot=1, op='save')); frames(100)
+
+room = Room(way[-1]); shot(f'room-{way[-1]}')
 spots = ROOMS[way[-1]][1]
 for kind in ('item 30 x3', 'typewriter'):
-    spot = next(s for s in spots if s['kind'] == kind); name = kind.split()[0]
-    if not walk(room, spot['x'], spot['z'], max(spot['w'], spot['h']) // 2 + 600):
-        place(spot['x'], spot['z'] - spot['h'] // 2 - 300); placed.append(name); frames(10)
-    face(spot['x'], spot['z']); shot(f'at-{name}')
-    for i in range(8 if kind == 'typewriter' else 4):
-        press('CROSS', after=80); shot(f'{name}-{i}')
-    if kind == 'item 30 x3': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
+    spot = next(s for s in spots if s['kind'] == kind); name = 'ribbon' if kind.startswith('item') else 'typewriter'
+    use(room, spot, name)
+    for i in range(8 if name == 'typewriter' else 3):
+        shot(f'{name}-{i}'); press('CROSS', after=80)
+    if name == 'ribbon': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
 card = open(CARD, 'rb').read()
-print(f'writes into the game: health {writes}, position {len(placed)}', ' '.join(placed))
-if not EXPLORE and (writes or placed): fail('a run that proves playing wrote into the game')
+print(f'writes into the game: health {writes}, position {len(placed)} {" ".join(placed)}, map points tried {probes}')
+if not EXPLORE and (writes or placed or probes): fail('a run that proves playing wrote into the game')
 if b'BESLES-' not in card or card == before: fail('no new save of the game on the memory card')
 x, z, angle = me(); say('a save is on the memory card; player at', x, z)
 open(f'{W}/logs/saved-{DISC}.txt', 'w').write(f'{way[-1]} {x} {z}\n')     # load.py looks for this place
