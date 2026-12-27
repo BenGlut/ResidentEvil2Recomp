@@ -1,21 +1,250 @@
-# Resident Evil 2 Recompiled
+<h1 align="center">Resident Evil 2 Recompiled</h1>
 
-Resident Evil 2 for the PlayStation (Europe (PAL), disc SLES-00973), translated to native code for macOS, Windows and Linux with
-[psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp).
+<p align="center">
+  <b>The 1998 PlayStation survival horror, both discs, running as native programs on your computer.</b><br>
+  The French version, at its original speed, no BIOS to find. Built from <i>your own</i> discs.
+</p>
 
-**Early work: there is nothing to download, and the game was not started yet.** [NOTES.md](NOTES.md) says what is known.
+<p align="center">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/resident-evil-2/"><img src="docs/readme/site.svg" width="460" alt="Visit the game page: videos, features and install guide"></a>
+</p>
 
-You need your own copy of the game. No code, picture or sound from the disc is stored here: the game is built on your computer from your
-own disc image, a `.cue` file with **all** its 2 `.bin` files (the music is on 1 of them).
+<p align="center">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/resident-evil-2/install/macos/"><img src="docs/readme/macos.svg" height="44" alt="Install on macOS"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/resident-evil-2/install/windows/"><img src="docs/readme/windows.svg" height="44" alt="Install on Windows"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/resident-evil-2/install/linux/"><img src="docs/readme/linux.svg" height="44" alt="Install on Linux"></a>
+  <a href="https://discord.gg/Ad9BwSzctP"><img src="docs/readme/discord.svg" height="44" alt="Join the Discord"></a>
+</p>
 
-## Build from source (not tested yet)
+<p align="center">
+  <a href="https://github.com/BenGlut/ResidentEvil2Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/ResidentEvil2Recomp?label=version&color=a874f0" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/ResidentEvil2Recomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/ResidentEvil2Recomp/total?color=555" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/leon.jpg" alt="Leon in the burning street of Raccoon City at the start of the game" width="760">
+</p>
+
+<p align="center"><sub>Recorded from this port.</sub></p>
+
+<div align="center">
+
+| <img src="docs/readme/start.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/played.svg" width="36" height="36" alt=""> | <img src="docs/readme/region.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|
+| **No BIOS to find** | **Original speed** | **Both discs, one kit** | **French** |
+
+</div>
+
+<p align="center">
+  The guide in your language:
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/resident-evil-2/">English</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/resident-evil-2/">Français</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/resident-evil-2/">Deutsch</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/resident-evil-2/">Español</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/resident-evil-2/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/resident-evil-2/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/resident-evil-2/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/resident-evil-2/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/resident-evil-2/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/resident-evil-2/">日本語</a>
+</p>
+
+> [!IMPORTANT]
+> **You need your own copy of the game.** This project contains no game code or data
+> from the discs. The game is built on your computer from your disc images.
+
+## Contents
+
+- [What it looks like](#what-it-looks-like)
+- [What works](#what-works)
+- [Play in four steps](#play-in-four-steps)
+- [Controls](#controls)
+- [Troubleshooting](#troubleshooting)
+- For developers: [build from source](#build-from-source), [framework](#framework), [repository layout](#repository-layout)
+- [Credits](#credits), [license](#license) and [legal](#legal)
+
+## What it looks like
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/title.jpg" alt="The French title menu"> | <img src="docs/screenshots/leon.jpg" alt="Leon in the burning street"> | <img src="docs/screenshots/claire.jpg" alt="Claire in the same street"> |
+| <img src="docs/screenshots/hall.jpg" alt="The hall of the police station, with its typewriter"> | <img src="docs/screenshots/typewriter.jpg" alt="The save screen of the typewriter, with one save"> | <img src="docs/screenshots/inventory.jpg" alt="Leon picks up an ink ribbon"> |
+
+<p align="center"><sub>Pictures from this port, at the original resolution.</sub></p>
+
+## What works
+
+| | | |
+|---|---|---|
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Played** | TO WRITE |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | TO WRITE |
+| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | TO WRITE |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | TO WRITE |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A game saved at a typewriter, then loaded after restarting |
+| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | French only: it is the French version of the discs |
+| <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
+
+This is an **early version**. Only scripts have played it, on macOS (Apple Silicon); no person has played it yet, and a real controller
+is not tested. The pictures are those of the console: no HD, no wide screen yet. Tell us how far you get:
+[open an issue](https://github.com/BenGlut/ResidentEvil2Recomp/issues) with your system and the place in the game.
+
+## Play in four steps
+
+### 1. Download the game for your system
+
+| <img src="https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS"> | <img src="https://img.shields.io/badge/-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"> | <img src="https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux"> |
+|:---:|:---:|:---:|
+| Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
+| `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
+| **Played by a script** | Built and checked automatically, not yet played | Built automatically, not yet played |
+
+All three are on the **[latest release page](https://github.com/BenGlut/ResidentEvil2Recomp/releases/latest)**. Unzip yours into a
+folder of its own, for example `Documents/ResidentEvil2`.
+
+### 2. Have your disc images ready
+
+You need the **French PlayStation version**: disc 1 (Leon, SLES-00973) and/or disc 2 (Claire, SLES-10973). Each disc is a `.cue`
+file with its **2 `.bin` files** beside it. One disc is enough to play its own story. To make images from your own discs, use
+[redumper](https://github.com/superg/redumper) with a CD drive.
+
+### 3. Install the build tools (once)
+
+The game is compiled on your computer, so it needs a C compiler and a few tools.
+
+| System | What to do |
+|---|---|
+| **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
+| **Windows** | Nothing: the kit fetches its own tools. |
+| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
 
 ```bash
-git clone --recursive <this repository>
-python3 psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . --disc "path/to/your disc.cue"
-python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --exe-basename Resident_Evil_2
+xcode-select --install
 ```
 
-It needs a C and C++ compiler, CMake, Ninja and Python 3.11 or newer.
+```bash
+brew install cmake ninja python
+```
 
-Unofficial fan project. Resident Evil 2 belongs to its owners. Licence: [LICENSE](LICENSE).
+### 4. Start the game and let it build itself
+
+1. In the folder you unzipped, open **`Resident_Evil_2_Leon`** for disc 1, or **`Resident_Evil_2_Claire`** for disc 2
+   (on Windows the names end in `.exe`).
+2. In the setup window, click **Browse Disc** and choose the `.cue` file of that disc. Leave the BIOS as it is.
+3. Click **Generate & rebuild…** and wait: **about 3 minutes** for the first disc on a Mac mini M4, less for the second. With both
+   discs the folder grows to about 2.7 GB.
+4. The launcher opens by itself. Click **Confirm BIOS and Disc**, then **▶ PLAY**.
+
+To add the other disc later, open the other program in the same folder and do the same with its `.cue` file.
+
+Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
+settings in the setup window. Both discs use the same cards. Keep a copy of them before you change version.
+
+> [!TIP]
+> **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
+> on the folder you unzipped (adjust the path), then open the game again:
+> ```bash
+> xattr -dr com.apple.quarantine ~/Documents/ResidentEvil2
+> ```
+
+## Controls
+
+The buttons of the original pad, on the keyboard:
+
+| Pad | Key | In the game |
+|:---:|:---:|---|
+| D-pad | Arrow keys | TO WRITE |
+
+Every key can be changed in the launcher's **Controller** page.
+
+## Troubleshooting
+
+<details>
+<summary><b>The build does not accept my disc</b></summary>
+
+Only the French version is supported: SLES-00973 (disc 1) and SLES-10973 (disc 2). Choose the `.cue` file, not a `.bin`, keep the
+2 `.bin` files in the same folder with their names unchanged, and use the program that matches the disc: `Resident_Evil_2_Leon`
+for disc 1, `Resident_Evil_2_Claire` for disc 2.
+</details>
+
+<details>
+<summary><b>"No module named 'tomllib'", or the setup stops at once</b></summary>
+
+Python is too old: it must be 3.11 or newer, and the one that comes with macOS is not. Install a newer one with
+`brew install python`, then open the game from a new Terminal window. `python3 --version` shows which one is used.
+</details>
+
+<details>
+<summary><b>Still stuck?</b></summary>
+
+[Open an issue](https://github.com/BenGlut/ResidentEvil2Recomp/issues) with your system, the step where it stops and the last lines
+shown in the terminal.
+</details>
+
+## Build from source
+
+The kit is the simple way to play. To work on the project, with the tools of step 3:
+
+```bash
+git clone --recursive https://github.com/BenGlut/ResidentEvil2Recomp
+```
+
+```bash
+cd ResidentEvil2Recomp
+```
+
+```bash
+python3 psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . --disc "path/to/your disc 1.cue"
+```
+
+```bash
+python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --exe-basename Resident_Evil_2_Leon
+```
+
+For disc 2: the configuration `Resident_Evil_2_Claire.game.toml`, with `--target psx-runtime-claire` and
+`--exe-basename Resident_Evil_2_Claire`.
+
+## Framework
+
+The game's MIPS code is translated to C ahead of time by [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp), then
+compiled for your computer. The launcher is [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
+[NOTES.md](NOTES.md) explains how the discs, the rooms and the loaded code work.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `game.toml`, `Resident_Evil_2_Claire.game.toml`, `seeds/` | Configuration of the two programs and lists of their functions |
+| `aot/` | Where the code loaded while the game runs sits on each disc |
+| `tools/` | Checks, the scripts that play the game, measures |
+| `packaging/`, `scripts/` | How the kits are made |
+| `docs/` | The pictures of this page, studies |
+| `psxrecomp/`, `recomp-ui/` | Framework submodules |
+| [`NOTES.md`](NOTES.md), [`CHANGELOG.md`](CHANGELOG.md) | How the game works; what each version brought |
+
+## Credits
+
+- **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
+- **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
+- **[OpenRE](https://github.com/IntelOrca/openre)** and **[biorand](https://github.com/IntelOrca/biorand)**: their work on the game's
+  formats helped to understand its rooms. No code of theirs is used.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE) for this project's own work. The submodules keep their own licenses.
+
+## Legal
+
+This is an unofficial fan project, not affiliated with or endorsed by Capcom. Names and pictures belong to their owners.
+No game data is distributed here: use discs you own, and keep the built game for yourself.
+
+<!-- retcomm-readme-raid -->
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
+<!-- /retcomm-readme-raid -->

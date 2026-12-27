@@ -27,9 +27,9 @@ windows = []
 linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
 
 [build]
-time = ""
+time = "about 3 minutes for the first disc, less for the second"
 memory = ""
-measured_on = ""
+measured_on = "Mac mini M4"
 
 [systems]
 macos = "built"
