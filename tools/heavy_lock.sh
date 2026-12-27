@@ -1,7 +1,8 @@
 #!/bin/bash
-# shared from the notes folder (shared/heavy_lock.sh), v4: a priority is a head start, every job is logged, a stuck job is stopped
+# shared from the notes folder (shared/heavy_lock.sh), v6: a priority is a head start, three hours for 1, every job is logged, a stuck job is stopped, a job that ends leaves no program open
 # Every build AND every run of a game goes through it: one at a time for all projects.
-# HEAVY_PRIO: 1 = asked for by the owner now, 5 = the rest (default). Each level is a head start of ten minutes, so nobody waits for ever.
+# HEAVY_PRIO: 1 = a release the owner asked for (head start of three hours: it passes everything that is not one), 5 = the rest (default).
+#   2 to 4: ten minutes a level. Nobody waits for ever.
 #   Typed by hand for one command, never written in a script.
 # HEAVY_MAX_S: the job and all it started are stopped after that many seconds (default 2700). Aim at 15 minutes; cut long work into parts.
 # One line per job goes to ~/.cache/psx-heavy.log: end time, tag, priority, seconds waited, seconds run, largest memory in MB, exit code.
@@ -23,7 +24,7 @@ alive() {                              # $1 = text of a lock: true while that pr
   kill -0 "$pid" 2>/dev/null && [ "$(started "$pid")" = "${rest%%|*}" ]
 }
 ME="$$|$(started $$)|$TAG"
-TICKET="$QUEUE/$(printf '5-%010d-%06d' $((T0 + (PRIO - 5) * 600)) $$)"   # 5- keeps the order right beside jobs that still wait with v3
+TICKET="$QUEUE/$(printf '5-%010d-%06d' $((T0 - $([ "$PRIO" = 1 ] && echo 10800 || echo $(((5 - PRIO) * 600))))) $$)"   # 5- keeps the order right beside jobs that still wait with v3
 my_turn() {                            # true when no living job waits before this one
   local t text
   for t in "$QUEUE"/*; do              # the names sort by arrival, less the head start
@@ -79,8 +80,14 @@ set -m; "$@" </dev/null & CHILD=$!; set +m                           # a process
     fi
     sleep "${HEAVY_WATCH_S:-5}"
   done ) >/dev/null 2>&1 & WATCH=$!
-stop() { kill -"$1" -"$CHILD" 2>/dev/null; wait "$CHILD" 2>/dev/null; kill "$WATCH" 2>/dev/null; note "$2"; exit "$2"; }
+leftovers() {                          # a job that ended leaves nothing open: a game whose script stopped too early held its port for the next job
+  local n=0; kill -0 -"$CHILD" 2>/dev/null || return 0
+  echo "heavy_lock: $TAG left programs open, closed: $(/bin/ps -axo pgid=,pid=,comm= | awk -v g="$CHILD" '$1==g{$1="";printf "%s;",$0}')" >&2
+  kill -TERM -"$CHILD" 2>/dev/null
+  while kill -0 -"$CHILD" 2>/dev/null; do n=$((n + 1)); [ $n -gt "${HEAVY_GRACE_S:-10}" ] && { kill -KILL -"$CHILD" 2>/dev/null; break; }; sleep 1; done
+}
+stop() { kill -"$1" -"$CHILD" 2>/dev/null; wait "$CHILD" 2>/dev/null; kill "$WATCH" 2>/dev/null; leftovers; note "$2"; exit "$2"; }
 trap 'stop TERM 143' TERM; trap 'stop INT 130' INT
 wait "$CHILD"; RC=$?
 case "$(cat "$NOTE" 2>/dev/null)" in late*) wait "$WATCH" 2>/dev/null ;; *) kill "$WATCH" 2>/dev/null ;; esac   # late: let it finish off what is left
-note "$RC"; exit $?
+leftovers; note "$RC"; exit $?
