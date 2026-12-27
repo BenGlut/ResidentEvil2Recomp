@@ -50,6 +50,43 @@ def still():
         a = me()[:2]; frames(4)
         if me()[:2] == a: return
 def height(): return struct.unpack('<i', ram(P + 0x3C, 4))[0]      # up is negative, 1800 a floor
+def health(): return struct.unpack('<h', ram(P + 0x156, 2))[0]
+
+# The enemies (read only; disc 1): one record each, 0x7AF4 apart, laid out as the player's. Bit 0 of the first byte: in the room.
+EM, EM_STEP = 0x80146610, 0x7AF4
+def enemies():
+    """(distance, x, z) of the living enemies on the player's floor, nearest first."""
+    x0, z0, _ = me(); h = height(); out = []
+    for k in range(10):
+        b = ram(EM + k * EM_STEP, 0x158)
+        if not b[0] & 1 or not 0 < struct.unpack_from('<h', b, 0x156)[0] < 1000: continue
+        x, y, z = struct.unpack_from('<iii', b, 0x38)
+        if abs(y - h) < 900 and abs(x) < 33000 and abs(z) < 33000: out.append((math.hypot(x - x0, z - z0), x, z))
+    return sorted(out)
+
+def shoot(room):
+    """Aim at the nearest (the game turns the player to it) and fire until it is no longer close."""
+    put(1, 'R1'); frames(30)
+    for i in range(7):
+        put(1, 'R1+CROSS'); frames(8); put(1, 'R1'); frames(36); keep_alive()
+        near = enemies()
+        if not near or near[0][0] > 2600: break
+    put(1); frames(10); say(f'room {room.name}: fired {i + 1} times; health {health()}')
+
+def around_enemy(room, tx, tz):
+    """A point to run to instead of (tx,tz) when an enemy stands in the way; None when the way is clear. Fire when there is no room to pass."""
+    foes = enemies()
+    if not foes: return None
+    x, z, _ = me(); goal = math.hypot(tx - x, tz - z) or 1; ux, uz = (tx - x) / goal, (tz - z) / goal
+    for d, ex, ez in foes:
+        ahead = (ex - x) * ux + (ez - z) * uz; aside = abs((ex - x) * uz - (ez - z) * ux)
+        if d > 3200 or ahead < -200 or ahead > goal + 700 or aside > 1100: continue
+        sides = [(ex - uz * k * 1500, ez + ux * k * 1500) for k in (1, -1)]
+        free = [c for c in sides if not any(a - 430 < c[0] < e + 430 and b - 430 < c[1] < f + 430 for a, b, e, f in room.wall)
+                and not any(math.hypot(c[0] - u, c[1] - v) < 900 for _, u, v in foes)]
+        if d > 1000 and free: return min(free, key=lambda c: math.hypot(c[0] - tx, c[1] - tz))
+        shoot(room); return None
+    return None
 def keep_alive():
     global writes
     if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 200:      # an enemy can kill between two looks
@@ -124,15 +161,23 @@ def face(to_x, to_z):
 def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
     """Walk until within `near` of (tx,tz) or there() is true. A player that does not move: an action (stairs, a box to climb, a zombie to
     shake off), a step back, another try; going straight, also a step to one side, then the other."""
-    path = []; trail = []; stuck = 0
+    path = []; trail = []; stuck = 0; was = health()
     for i in range(steps):
         x, z, a = me(); keep_alive()
+        if health() < was:                          # bitten: shake, then deal with it
+            say(f'room {room.name}: bitten at {x},{z}; health {health()}')
+            for j in range(30): put(1, 'LEFT+CROSS' if j % 2 else 'RIGHT'); frames(3)
+            put(1); frames(20); shoot(room); trail = []
+        was = health()
         if there() or math.hypot(tx - x, tz - z) < near: put(1); return True
         if straight: path = [(tx, tz)]
         elif not path or i % 12 == 0: path = room.way(x, z, tx, tz, max(near - 200, 200))
         if i % 8 == 0: say(f'  room {room.name}: at {x},{z} height {height()}, to {int(tx)},{int(tz)}')
         while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 500: path.pop(0)
         px, pz = path[0] if path else (tx, tz)
+        if straight:
+            aside = around_enemy(room, px, pz)
+            if aside: px, pz = aside
         d = turn(px, pz)
         if abs(d) > 450: put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(min(25, abs(d) // 36)); put(1)
         else:
