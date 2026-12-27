@@ -58,13 +58,35 @@ First street, standing, ten seconds, both discs alike (2026-12-26, Mac mini M4, 
 `tools/run/measure_street.py`):
 
 - **One step for two VBlanks**: the pads are read, the task scheduler sleeps and a picture is shown 25 times a second (PAL, 50 VBlanks).
-- **Pictures:** 320 x 240, 15 bits, two buffers swapped each step. The room is a flat picture, the characters are 3D.
+- **Pictures:** 320 x 240, 15 bits, two buffers swapped each step. The room is a flat picture, the characters are 3D. At each step the
+  whole room picture is copied from memory into the buffer being drawn (GP0 capture, 2026-12-27), then the characters and the pieces in
+  front of them are drawn over it: it is not a texture, so a texture pack of the framework as it is cannot replace it.
 - **3D:** about 1 980 vertices go through the GTE per step: a 16:9 view has geometry to widen only for the characters; the background
   is a 4:3 picture.
 - **Textures:** one image upload (`LoadImage`) every VBlank, 50 a second, in this street (the flames move). `DrawOTag` and
   `PutDispEnv` of the library are not called there: the game sends its drawing lists itself.
 - **Host:** 24.9 pictures a second shown, median 40.1 ms, 99th percentile 47 ms, one late picture in ten seconds. A machine that
   renders nothing on a screen: this says nothing about a real window.
+
+## Rooms, walls and the player
+
+`tools/run/rooms.py` reads them from the room files (`PL0/RDT` for Leon, `PL1` for Claire; 125 each). Seen in the game on disc 1
+(rooms 100 to 102, 2026-12-27, Mac mini):
+
+- The player: x, y, z (32 bits) at `0x800C6A34`, `0x800C6A38`, `0x800C6A3C`; direction at `0x800C6A72` (4096 a turn, 0 = towards +x,
+  turning right adds); health at `0x800C6B52` (200 at the start). Walking moves by (cos, -sin) of the direction.
+- The room being played is the file whose collision data is in memory. A new game starts in room 100.
+- Collision entries (at the offset in byte 32 of the room file, 16 bytes each): x, z, width, depth, two words of flags, floors. When the
+  first word ends in `80` or `00`, a solid rectangle: the player stops 450 units from it; a first word of `0000` does not stop. The other
+  shapes are not decoded (some rooms, the police hall among them, cannot be planned from the file).
+- From the first street, 8 doors lead to a typewriter (rooms 101, 102, 118, 119, 11A, 11B, 103, then 200, the police hall), where 3 ink
+  ribbons (item 30) lie beside it.
+
+## Sound in tests
+
+The test runs use the stand-in sound device (`dummy`). At its own setting it takes only 94.5 % of the sound (Mac mini M4), so a gap could
+never show: `tools/run/run.sh` sets `SDL_AUDIO_DUMMY_TIMESCALE`, and the soak test fails when the device did not take the run's length
+within 2 %. Over SSH the real device of the Mac mini takes nothing: a measure on a real device needs a session on the machine itself.
 
 ## Commands
 
@@ -78,4 +100,7 @@ tools/heavy_lock.sh re2-first tools/run/run.sh build-release tools/run/first_run
 tools/heavy_lock.sh re2-route tools/run/route.sh first_room.py     # both discs: new game, the first street, a few steps
 tools/heavy_lock.sh re2-build tools/run/build.sh measure           # the counting program, in build-measure/ (DISC=2 too)
 DIR=build-measure tools/heavy_lock.sh re2-route tools/run/route.sh measure_street.py
+tools/heavy_lock.sh re2-soak tools/run/route.sh soak.py 1         # SOAK_MINUTES, 30 by default
+tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1   # walk to the typewriter and save, buttons only (EXPLORE=1 to explore)
+tools/heavy_lock.sh re2-route-load tools/run/route.sh load.py 1   # then load that save in a new run
 ```
