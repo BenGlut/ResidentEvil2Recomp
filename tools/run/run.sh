@@ -28,7 +28,7 @@ restore() { [ -n "$MUTED" ] || return 0; if [ -f logs/settings.before ]; then mv
 free_port() { for _ in $(seq 240); do listening || return 0; sleep 0.5; done; echo "port 4381 is still in use after the game stopped"; }
 G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; free_port; }; restore' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
-  echo "window: $1"
+  echo "window: $1"; date '+%F %T' > logs/game.start   # a diagnostic build's "t=" seconds count from here (rule C70)
   ( cd "$DIR" && exec ./$EXE --no-launcher "$1" --game $CFG --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4381 ) > logs/game.log 2>&1 &
   G=$!
   for _ in $(seq 120); do listening && return 0; kill -0 $G 2>/dev/null || return 1; sleep 0.5; done

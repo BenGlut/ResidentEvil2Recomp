@@ -4,7 +4,7 @@ moves with the pad. A dead player comes back to the title, and a new game starts
 Every 30 seconds: VBlanks a second, sound gaps, unknown code, code run by the interpreter, the game's memory, and what the computer itself
 had at that moment (free and compressed memory, swap, load), so that a gap can be tied to a cause or not. After each move, a change of the
 gap or dropped counter is written at once ("sound event": the move, the frame, the output's fill and rate correction, the longest answer of
-the game since the move before); each half minute also gives the lowest fill seen and that longest answer. Fails on a stop, a half minute under
+the game since the move before), with the clock time (rule C70: to look it up in the machine's own log); each half minute also gives the lowest fill seen and that longest answer. Fails on a stop, a half minute under
 49 VBlanks a second (the game is PAL: 50), a sound gap, unknown code, a whole run without sound, a sound output that is not running and
 pulling, or a device that did not take as much sound as the run lasted (steps.SOUND_FLOOR): without that, "no gap" says nothing. Over SSH
 on a Mac the real device takes nothing.
@@ -49,13 +49,13 @@ while time.time() - t0 < MINUTES * 60:
     put(1, keys); frames(int(long * random.uniform(.6, 1.6))); put(1); frames(8)
     now = time.time(); o = output(); lowest = min(lowest, o['fill_ms']); longest = max(longest, LONGEST[0])
     if o['underruns'] != out0['underruns'] or o['overflow_drops'] != out0['overflow_drops']:
-        print(f'sound event at {now - t0:6.1f} s, frame {frame()}, after "{keys}": gaps +{o["underruns"] - out0["underruns"]}, dropped '
+        print(f'sound event at {time.strftime("%F %T")}, {now - t0:6.1f} s, frame {frame()}, after "{keys}": gaps +{o["underruns"] - out0["underruns"]}, dropped '
               f'+{o["overflow_drops"] - out0["overflow_drops"]}, fill {o["fill_ms"]:.0f} of {o["target_ms"]:.0f} ms, correction {o["correction"]:+.4f}, '
               f'longest answer {LONGEST[0] * 1000:.0f} ms, game {games}', flush=True)
     out0 = o; LONGEST[0] = 0.0
     if now - last < 30: continue
     f, snd, d = frame(), sound(), call('dispatch_stats'); host, swapped = machine(swapped); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1
-    print(f'{now - t0:6.0f} s  {v:5.2f} VBlanks a second  underruns {snd[0] - s1[0]}  dropped {snd[1] - s1[1]}  heard {(snd[2] - s1[2]) / 44100:5.1f} s  '
+    print(f'{time.strftime("%T")} {now - t0:6.0f} s  {v:5.2f} VBlanks a second  underruns {snd[0] - s1[0]}  dropped {snd[1] - s1[1]}  heard {(snd[2] - s1[2]) / 44100:5.1f} s  '
           f'unknown {d["miss_total"]}  interpreted {call("dirty_ram_stats").get("insns_run")}  {memory()} MB  game {games}  {host}  output: fill {o["fill_ms"]:.0f} ms, lowest {lowest:.0f}, correction {o["correction"]:+.4f}, '
           f'longest answer {longest * 1000:.0f} ms', flush=True)
     lowest = 999.0; longest = 0.0
