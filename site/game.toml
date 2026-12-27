@@ -6,7 +6,7 @@ year = 1998
 serial = "SLES-00973"   # disc 1, Leon; disc 2, Claire, is SLES-10973 (its program: Resident_Evil_2_Claire)
 region = "Europe (PAL)"
 languages = ["fr"]
-summary = "The French version of the survival horror, both discs, Leon and Claire, from your own copy."
+summary = "The French version of the survival horror, both discs, Leon and Claire, from your own copy. For adults: blood and violence."
 saves = "saves` / `build-release/saves"
 after_build = ["Confirm BIOS and Disc", "PLAY"]
 

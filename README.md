@@ -53,6 +53,10 @@
 > **You need your own copy of the game.** This project contains no game code or data
 > from the discs. The game is built on your computer from your disc images.
 
+> [!WARNING]
+> **For adults.** A survival horror game that shows blood and violence. The game says it itself when it starts: *Ce jeu contient de
+> nombreuses scènes de violence.*
+
 ## Contents
 
 - [What it looks like](#what-it-looks-like)
@@ -76,10 +80,10 @@
 
 | | | |
 |---|---|---|
-| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Played** | TO WRITE |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | TO WRITE |
-| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | TO WRITE |
-| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | TO WRITE |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Played** | |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | |
+| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A game saved at a typewriter, then loaded after restarting |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | French only: it is the French version of the discs |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
@@ -152,7 +156,14 @@ The buttons of the original pad, on the keyboard:
 
 | Pad | Key | In the game |
 |:---:|:---:|---|
-| D-pad | Arrow keys | TO WRITE |
+| D-pad | Arrow keys | |
+| Cross | `X` | |
+| Square | `Z` | |
+| Circle | `S` | |
+| Triangle | `A` | |
+| R1 | `W` | |
+| Start | `Enter` | |
+| Select | Right `Shift` | |
 
 Every key can be changed in the launcher's **Controller** page.
 
