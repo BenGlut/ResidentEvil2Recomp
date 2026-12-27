@@ -113,4 +113,7 @@ DIR=build-measure tools/heavy_lock.sh re2-route tools/run/route.sh measure_stree
 tools/heavy_lock.sh re2-soak tools/run/route.sh soak.py 1         # SOAK_MINUTES, 30 by default
 tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1   # walk to the typewriter and save, buttons only (EXPLORE=1 to explore)
 tools/heavy_lock.sh re2-route-load tools/run/route.sh load.py 1   # then load that save in a new run
+tools/heavy_lock.sh re2-route-controls tools/run/route.sh controls.py 1   # pictures of what each button does
+PSX_X_DEBUG_PAUSE=1 tools/heavy_lock.sh re2-route-film tools/run/run.sh build-release tools/run/film.py work/film street   # then "hall", then "join hall street"
+python3 tools/make_icon.py                                          # the icon, drawn by the script
 ```
