@@ -3,10 +3,10 @@ id = "resident-evil-2"
 name = "Resident Evil 2 Recompiled"
 original = "Resident Evil 2"
 year = 1998
-serial = "SLES-00973"
+serial = "SLES-00973"   # disc 1, Leon; disc 2, Claire, is SLES-10973 (its program: Resident_Evil_2_Claire)
 region = "Europe (PAL)"
 languages = ["fr"]
-summary = "Resident Evil 2, from your own disc."
+summary = "The French version of the survival horror, both discs, Leon and Claire, from your own copy."
 saves = "saves` / `build-release/saves"
 after_build = ["Confirm BIOS and Disc", "PLAY"]
 
@@ -14,7 +14,7 @@ after_build = ["Confirm BIOS and Disc", "PLAY"]
 cue = 1
 bin = 2
 chd = false
-note = ""
+note = "That is Leon's disc. For Claire's disc (SLES-10973), open Resident_Evil_2_Claire instead in step 4. One disc is enough to play its own story."
 
 [exe]
 macos = "Resident_Evil_2_Leon"
@@ -32,13 +32,41 @@ memory = ""
 measured_on = ""
 
 [systems]
-macos = "not tested"
-windows = "not tested"
-linux = "not tested"
+macos = "built"
+windows = "built"
+linux = "built"
+
+[hd]
+method = "none"
+switch = ""
+command = ""
+ai_pass = false
+time = ""
+size = ""
+needs = []
+
+[[adds]]
+id = "computer"
+text = "Resident Evil 2 as native code: a program of its own, not an emulator"
+
+[[adds]]
+id = "disc"
+text = "One kit for both discs, and the free OpenBIOS is in it: no BIOS file to look for"
 
 [[status]]
-area = "The whole game"
-state = "Not tested yet"
+area = "Leon, from a new game to the first typewriter"
+state = "Played by a script on macOS (Apple Silicon), which placed the character in front of some doors: not yet a route by buttons alone"
+
+[[status]]
+area = "Memory card"
+state = "A game saved at the typewriter of the police station, then loaded after a restart, on an Apple Silicon Mac"
+
+[[status]]
+area = "Claire"
+state = "A new game started and the first street walked, by a script, on an Apple Silicon Mac"
 
 [[known_issues]]
-text = "Not built or played yet."
+text = "No person has played it yet: only test scripts."
+
+[[known_issues]]
+text = "The pictures are those of the console: no HD and no wide screen."

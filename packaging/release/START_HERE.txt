@@ -1,10 +1,15 @@
 Resident Evil 2 Recompiled @VERSION@
 
-1. Open Resident_Evil_2 (Resident_Evil_2.exe on Windows).
-2. In the setup window, click "Browse Disc" and choose the .cue file of your own
-   Resident Evil 2 disc, SLES-00973.
+The French PlayStation version: two discs, two programs in this folder.
+
+1. Open Resident_Evil_2_Leon (disc 1) or Resident_Evil_2_Claire (disc 2). On
+   Windows the names end in .exe. One disc is enough to play its own program.
+2. In the setup window, click "Browse Disc" and choose the .cue file of that
+   disc (Leon: SLES-00973, Claire: SLES-10973). Its two .bin files must be
+   beside it.
 3. Click "Generate & rebuild" and wait. The game is built on your computer.
 
 No game disc, game code or retail BIOS is included. OpenBIOS is bundled.
 Your memory cards are inside this folder, in saves or in build-release/saves.
+Both programs share them.
 What you need and how to install the build tools: README.md.
