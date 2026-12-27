@@ -57,24 +57,51 @@ def still():
 def height(): return struct.unpack('<i', ram(P + 0x3C, 4))[0]      # up is negative, 1800 a floor
 def health(): return struct.unpack('<h', ram(P + 0x156, 2))[0]
 
-# The enemies (read only; disc 1): a table of pointers to their records, laid out as the player's (place at 0x38). An unused entry
-# points to EM_NONE. Bit 0 of a record's first byte: in the room. Health is not looked at: not every kind of enemy keeps it there.
+# The enemies (read only; disc 1): a table of pointers to their records, laid out as the player's (place at 0x38, health at 0x156).
+# An unused entry points to EM_NONE. Bit 0 of a record's first byte: in the room. A zombie whose health is under 0 is dead.
 EM_TABLE, EM_NONE = 0x800C6C20, 0x800CB050
 def enemies():
-    """(distance, x, z) of the enemies on the player's floor, nearest first."""
+    """(distance, x, z, health, record) of the enemies on the player's floor that are not dead, nearest first."""
     x0, z0, _ = me(); h = height(); out = []
     for q in struct.unpack('<16I', ram(EM_TABLE, 64)):
         if q == EM_NONE or not 0x80100000 <= q < 0x801FF000: continue
-        b = ram(q, 0x44)
+        b = ram(q, 0x158)
         if not b[0] & 1: continue
-        x, y, z = struct.unpack_from('<iii', b, 0x38)
-        if abs(y - h) < 900 and abs(x) < 33000 and abs(z) < 33000: out.append((math.hypot(x - x0, z - z0), x, z))
+        x, y, z = struct.unpack_from('<iii', b, 0x38); hp = struct.unpack_from('<h', b, 0x156)[0]
+        if abs(y - h) < 900 and abs(x) < 33000 and abs(z) < 33000 and not -500 < hp < 0: out.append((math.hypot(x - x0, z - z0), x, z, hp, q))
     return sorted(out)
+
+def threats(room, px, pz):
+    """The enemies to shoot before going on to (px,pz): close, or ahead of the player, with no wall between."""
+    x, z, _ = me(); ahead = math.atan2(pz - z, px - x); out = []
+    for d, ex, ez, hp, q in enemies():
+        off = abs((math.atan2(ez - z, ex - x) - ahead + math.pi) % (2 * math.pi) - math.pi)
+        if not (0 <= hp <= 300 and (d < 2200 or d < 4800 and off < 1.1)): continue
+        steps_ = [(x + (ex - x) * k / 8, z + (ez - z) * k / 8) for k in range(1, 8)]
+        if not any(a < u < c and b < v < e for u, v in steps_ for a, b, c, e in room.wall): out.append((d, ex, ez, hp, q))
+    return out
+
+shots = {}                                     # shots spent on each record in the room being walked
+def fight(room, px, pz):
+    """Shoot what stands in the way, as a player does: raise the gun (it turns to the nearest), press, look; aim low when it is close
+    or down; after two shots without effect, face the enemy and raise the gun again. Stops when bitten."""
+    near = [t for t in threats(room, px, pz) if shots.get(t[4], 0) < 24]     # an enemy that takes no harm is run past
+    if not near: return
+    before, missed = health(), 0; put(1); face(*near[0][1:3]); put(1, 'R1'); frames(24)
+    for _ in range(16):
+        near = [t for t in threats(room, px, pz) if shots.get(t[4], 0) < 24]
+        if not near or health() < before: break
+        d, ex, ez, hp, q = near[0]; aim = 'R1+DOWN' if d < 1300 else 'R1'
+        put(1, aim); frames(3); put(1, aim + '+CROSS'); frames(8); put(1, aim); frames(24); keep_alive(); shots[q] = shots.get(q, 0) + 1
+        missed = missed + 1 if struct.unpack_from('<h', ram(q + 0x156, 2))[0] == hp else 0
+        if missed >= 3: put(1); frames(6); face(ex, ez); put(1, 'R1'); frames(24); missed = 0
+    put(1); frames(8)
+    say(f'room {room.name}: shot at the way; health {health()}, left {[(int(d), hp) for d, _, _, hp, _ in threats(room, px, pz)]}')
 
 def around_enemy(room, tx, tz):
     """A point to run to instead of (tx,tz) when an enemy is close: of the headings about the way there, the one that keeps clear of the
     enemies and of the walls and turns least. None when no enemy is near. No firing: standing still is what gets bitten."""
-    foes = [f for f in enemies() if f[0] < 3500]
+    foes = [f[:3] for f in enemies() if f[0] < 3500]
     if not foes: return None
     x, z, _ = me(); goal = math.hypot(tx - x, tz - z); base = math.atan2(tz - z, tx - x); reach = min(2200, goal + 400); best = None
     wall = lambda u, v: any(a - 420 < u < c + 420 and b - 420 < v < e + 420 for a, b, c, e in room.wall)
@@ -177,6 +204,7 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
         while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 500: path.pop(0)
         px, pz = path[0] if path else (tx, tz)
         if straight:
+            fight(room, px, pz); x, z, a = me()
             aside = around_enemy(room, px, pz)
             if aside: px, pz = aside
         d = turn(px, pz)
@@ -348,7 +376,7 @@ BASE = 3; MAKE = os.environ.get('MAKE') == '1'          # keeping a state writes
 if os.environ.get('LAB'):
     name = os.environ['LAB']; k = way.index(name); results = []
     for n in range(int(os.environ.get('TRIES', '3'))):
-        say('lab state', call('savestate', slot=BASE + k, op='load'), 'room', name); frames(150)
+        shots.clear(); say('lab state', call('savestate', slot=BASE + k, op='load'), 'room', name); frames(150)
         try:
             frames(50)
             if k == len(way) - 1:
@@ -372,6 +400,7 @@ for here, then in list(zip(way, way[1:]))[done:]:
     if MAKE: say(f'state of room {here}', call('savestate', slot=BASE + way.index(here), op='save')); frames(60)
     room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
     say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
+    shots.clear()
     if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
     say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
     if EXPLORE:
