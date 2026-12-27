@@ -10,6 +10,8 @@ is loaded and the way is walked with the pad. Where the walk still fails the pla
 said at the end. A run without EXPLORE walks by those maps with the pad only.
 Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one. DIRECT=1 goes to
 each door by writing the position before anything else: no walk, no map.
+To work on one room: EXPLORE=1 MAKE=1 keeps a state at the entry of every room (slot 3 for the first, and so on); LAB=<room> TRIES=3
+then loads that room's state and walks it as the proof does, buttons only, as many times as asked. Neither run is the proof.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
 import heapq, json, math, os, runpy, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -24,7 +26,7 @@ MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 
 # Points to run through, room by room (disc 1), read off the drawing of each room's collision shapes: the path finder does not see that an
 # alley goes over two flights of stairs, and a zombie that stood on a point made it look closed. A room not named here is mapped and searched.
-# ('climb', ways): at the point before it, face one of these ways (0 = +x, 1024 = -z, 2048 = -x). ('act', way): a gate to open there. and press the action button at the edge, onto a box or down from it.
+# ('climb', ways): at the point before it, face one of these ways (0 = +x, 1024 = -z, 2048 = -x). ('act', way): a gate to open there.
 WAY = {
     '100': [(11500, -1850), (1600, -1200), (-8250, -1200), (-12850, -2700), (-16150, -2950), (-16800, -6100), (-17130, -10100),
             (-17130, -15300), (-18100, -18500)],
@@ -331,13 +333,43 @@ def use(room, spot, name):
             room.map[name] = [x, z]; room.keep(); say(name, 'answers at', x, z); shot(f'found-{name}'); return
     room.keep(); fail(f'{name}: the button answers nowhere around it')
 
+def finish():
+    """The last room: the ink ribbon, then the typewriter."""
+    room = Room(way[-1]); shot(f'room-{way[-1]}')
+    spots = ROOMS[way[-1]][1]
+    for kind in ('item 30 x3', 'typewriter'):
+        spot = next(s for s in spots if s['kind'] == kind); name = 'ribbon' if kind.startswith('item') else 'typewriter'
+        if EXPLORE and not DIRECT and name in room.map and room.name not in WAY: map_way(room, *room.map[name], 200)
+        use(room, spot, name)
+        for i in range(8 if name == 'typewriter' else 3):
+            shot(f'{name}-{i}'); press('CROSS', after=80)
+        if name == 'ribbon': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
+
+BASE = 3; MAKE = EXPLORE and os.environ.get('MAKE') == '1'
+if os.environ.get('LAB'):
+    name = os.environ['LAB']; k = way.index(name); results = []
+    for n in range(int(os.environ.get('TRIES', '3'))):
+        say('lab state', call('savestate', slot=BASE + k, op='load'), 'room', name); frames(150)
+        try:
+            frames(50)
+            if k == len(way) - 1:
+                before = open(CARD, 'rb').read(); finish(); ok = open(CARD, 'rb').read() != before
+            else:
+                room = Room(name); door = next(d for d in ROOMS[name][0] if d['to'] == way[k + 1] and not d['key']); ok = through(room, door)
+            results.append(f'{"passed" if ok else "not passed"}, health {health()}')
+        except SystemExit as e: results.append(str(e))
+        say(f'LAB {name} try {n + 1}: {results[-1]}')
+    print(f'LAB {name}:', ' | '.join(results)); report(); sys.exit(0)
+
 KEPT = f'{MAPS}/disc{DISC}-kept.json'; done = 0
 if os.environ.get('RESUME') == '1':
     if not EXPLORE: fail('RESUME is for exploring')
     kept = json.load(open(KEPT)); way, done = kept['way'], kept['done']
     say('state', call('savestate', slot=1, op='load'), 'room', way[done]); frames(150)
 for here, then in list(zip(way, way[1:]))[done:]:
-    frames(50); room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
+    frames(50)
+    if MAKE: say(f'state of room {here}', call('savestate', slot=BASE + way.index(here), op='save')); frames(60)
+    room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
     say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
     if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
     say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
@@ -345,16 +377,8 @@ for here, then in list(zip(way, way[1:]))[done:]:
         frames(100); done += 1
         say('state kept', call('savestate', slot=1, op='save')); frames(60); json.dump(dict(way=way, done=done), open(KEPT, 'w'))
 frames(150)
-
-room = Room(way[-1]); shot(f'room-{way[-1]}')
-spots = ROOMS[way[-1]][1]
-for kind in ('item 30 x3', 'typewriter'):
-    spot = next(s for s in spots if s['kind'] == kind); name = 'ribbon' if kind.startswith('item') else 'typewriter'
-    if EXPLORE and not DIRECT and name in room.map and room.name not in WAY: map_way(room, *room.map[name], 200)
-    use(room, spot, name)
-    for i in range(8 if name == 'typewriter' else 3):
-        shot(f'{name}-{i}'); press('CROSS', after=80)
-    if name == 'ribbon': press('TRIANGLE', after=60); shot('inventory'); press('TRIANGLE', after=60)
+if MAKE: say(f'state of room {way[-1]}', call('savestate', slot=BASE + len(way) - 1, op='save')); frames(60)
+finish()
 card = open(CARD, 'rb').read()
 print(f'writes into the game: health {writes}, position {len(placed)} {" ".join(placed)}, map points tried {probes}')
 if not EXPLORE and (writes or placed or probes): fail('a run that proves playing wrote into the game')
