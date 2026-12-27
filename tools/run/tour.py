@@ -81,6 +81,7 @@ def threats(room, px, pz):
         if not any(a < u < c and b < v < e for u, v in steps_ for a, b, c, e in room.wall): out.append((d, ex, ez, hp, q))
     return out
 
+RUN_PAST = {'100'}                             # the zombies start too close there to stop and aim
 shots = {}                                     # shots spent on each record in the room being walked
 def fight(room, px, pz):
     """Shoot what stands in the way, as a player does: raise the gun (it turns to the nearest), press, look; aim low when it is close
@@ -204,7 +205,7 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
         while len(path) > 1 and math.hypot(path[0][0] - x, path[0][1] - z) < 500: path.pop(0)
         px, pz = path[0] if path else (tx, tz)
         if straight:
-            fight(room, px, pz); x, z, a = me()
+            if room.name not in RUN_PAST: fight(room, px, pz); x, z, a = me()
             aside = around_enemy(room, px, pz)
             if aside: px, pz = aside
         d = turn(px, pz)
