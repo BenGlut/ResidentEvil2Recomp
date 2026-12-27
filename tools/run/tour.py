@@ -24,13 +24,14 @@ MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 
 # Points to run through, room by room (disc 1), read off the drawing of each room's collision shapes: the path finder does not see that an
 # alley goes over two flights of stairs, and a zombie that stood on a point made it look closed. A room not named here is mapped and searched.
+# ('climb', direction): face that way (0 = +x, 2048 = -x) and press the action button at the edge, onto a box or down from it.
 WAY = {
     '100': [(11500, -1850), (1600, -1200), (-8250, -1200), (-12850, -2700), (-16150, -2950), (-16800, -6100), (-17130, -10100),
             (-17130, -15300), (-18100, -18500)],
     '101': [(-18000, -13700), (-20100, -17200), (-21100, -19650), (-21100, -22800), (-23100, -23500)],
     '102': [(-18000, 20200), (-12800, 20200), (-12800, 15000), (-24000, 15200)],
-    '118': [(-9900, -5500), (-9900, -15500), (-9900, -19600), (-20800, -19600), (-20800, -8500), (-20800, -6500), (-24500, -6500),
-            (-24500, -12000), (-24600, -23500)],
+    '118': [(-9900, -5500), (-9900, -15500), (-9900, -19600), (-20800, -19600), (-20800, -8500), (-20800, -6400), ('climb', 2048),
+            (-22900, -6400), ('climb', 2048), (-24500, -6500), (-24500, -12000), (-24600, -23500)],
     '119': [(-6800, -20600), (12900, -20600)],
     '11A': [(-5000, -800), (7000, -800)],
     '11B': [(-9400, -21400), (8700, -21700), (11300, -16200)],
@@ -140,13 +141,28 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
             if straight and stuck > 1: put(1, 'LEFT' if stuck % 2 else 'RIGHT'); frames(22); put(1, 'UP+SQUARE'); frames(20); put(1)
     put(1); return False
 
+def climb(room, way):
+    """Onto a box or down from it: face the way exactly, a step to the edge, the action button, until the height changes."""
+    h = height()
+    for attempt in range(6):
+        for _ in range(12):
+            d = (way - me()[2] + 2048) % 4096 - 2048
+            if abs(d) < 48: break
+            put(1, 'LEFT' if d < 0 else 'RIGHT'); frames(max(1, min(20, abs(d) // 41))); put(1); frames(3)
+        put(1, 'UP'); frames(24); put(1); frames(4); press('CROSS', after=150); keep_alive()
+        if height() != h: say(f'room {room.name}: climbed from height {h} to {height()} at {me()[:2]}'); return True
+    say(f'room {room.name}: nothing to climb; player at {me()[:2]} height {h}'); shot(f'climb-{room.name}'); return False
+
 def follow(room, there=lambda: False):
     """Run through the room's points. Starts from the nearest of them that is ahead, so a run can be taken up again."""
     points = WAY[room.name]; x, z, a = me()
-    first = min(range(len(points)), key=lambda k: math.hypot(points[k][0] - x, points[k][1] - z))
-    if math.hypot(points[first][0] - x, points[first][1] - z) > 1500: first = 0
+    far = lambda k: math.inf if points[k][0] == 'climb' else math.hypot(points[k][0] - x, points[k][1] - z)
+    first = min(range(len(points)), key=far)
+    if far(first) > 1500: first = 0
     for k in range(first, len(points)):
-        if not walk(room, *points[k], 600, there, straight=True):
+        if points[k][0] == 'climb':
+            if not climb(room, points[k][1]): return False
+        elif not walk(room, *points[k], 600, there, straight=True):
             say(f'room {room.name}: point {k} {points[k]} was not reached; player at {me()[:2]}'); shot(f'point-{room.name}-{k}'); return False
         if there(): break
     return True
