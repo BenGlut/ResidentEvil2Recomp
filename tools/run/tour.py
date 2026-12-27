@@ -76,7 +76,7 @@ def threats(room, px, pz):
     x, z, _ = me(); ahead = math.atan2(pz - z, px - x); out = []
     for d, ex, ez, hp, q in enemies():
         off = abs((math.atan2(ez - z, ex - x) - ahead + math.pi) % (2 * math.pi) - math.pi)
-        if not (0 <= hp <= 300 and (d < 2200 or d < 4800 and off < 1.1)): continue
+        if not (0 <= hp <= 300 and (d < 1600 or d < 6000 and off < 1.0)): continue
         steps_ = [(x + (ex - x) * k / 8, z + (ez - z) * k / 8) for k in range(1, 8)]
         if not any(a < u < c and b < v < e for u, v in steps_ for a, b, c, e in room.wall): out.append((d, ex, ez, hp, q))
     return out
@@ -84,15 +84,15 @@ def threats(room, px, pz):
 RUN_PAST = {'100'}                             # the zombies start too close there to stop and aim
 shots = {}                                     # shots spent on each record in the room being walked
 def fight(room, px, pz):
-    """Shoot what stands in the way, as a player does: raise the gun (it turns to the nearest), press, look; aim low when it is close
-    or down; after two shots without effect, face the enemy and raise the gun again. Stops when bitten."""
+    """Shoot what stands in the way, as a player does: raise the gun (it turns to the nearest), press, look; aim low when it is
+    down; after two shots without effect, face the enemy and raise the gun again. Stops when bitten."""
     near = [t for t in threats(room, px, pz) if shots.get(t[4], 0) < 24]     # an enemy that takes no harm is run past
     if not near: return
     before, missed = health(), 0; put(1); face(*near[0][1:3]); put(1, 'R1'); frames(24)
     for _ in range(16):
         near = [t for t in threats(room, px, pz) if shots.get(t[4], 0) < 24]
         if not near or health() < before: break
-        d, ex, ez, hp, q = near[0]; aim = 'R1+DOWN' if d < 1300 else 'R1'
+        d, ex, ez, hp, q = near[0]; aim = 'R1+DOWN' if ram(q + 5, 1)[0] == 5 else 'R1'     # 5: knocked down
         put(1, aim); frames(3); put(1, aim + '+CROSS'); frames(8); put(1, aim); frames(24); keep_alive(); shots[q] = shots.get(q, 0) + 1
         missed = missed + 1 if struct.unpack_from('<h', ram(q + 0x156, 2))[0] == hp else 0
         if missed >= 3: put(1); frames(6); face(ex, ez); put(1, 'R1'); frames(24); missed = 0
