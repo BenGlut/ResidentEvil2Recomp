@@ -6,6 +6,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - Newer engine: the setup also works with a Python that has no certificates, and after the game folder was moved or copied.
   OpenBIOS no longer cuts wrapped messages in games that use two of its text routines.
+- macOS: a short sound gap could happen the first time the game met new code, while macOS checked the file just made. The file
+  is now checked before the game can reach it.
 
 ## 0.1.0 (2026-12-28)
 
