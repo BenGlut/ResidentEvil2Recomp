@@ -152,6 +152,7 @@ def walk(room, tx, tz, near, there=lambda: False, steps=160, straight=False):
     path = []; trail = []; stuck = 0; was = health()
     for i in range(steps):
         x, z, a = me(); keep_alive()
+        if not EXPLORE and health() < 0: fail(f'the player died in room {room.name}')
         if health() < was:                          # bitten: shake, then deal with it
             say(f'room {room.name}: bitten at {x},{z}; health {health()}')
             for j in range(30): put(1, 'LEFT+CROSS' if j % 2 else 'RIGHT'); frames(3)
