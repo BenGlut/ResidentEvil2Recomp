@@ -78,9 +78,9 @@
 | | | |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/title.jpg" alt="The French title menu"> | <img src="docs/screenshots/leon.jpg" alt="Leon in the burning street"> | <img src="docs/screenshots/claire.jpg" alt="Claire in the same street"> |
-| <img src="docs/screenshots/hall.jpg" alt="The hall of the police station, with its typewriter"> | <img src="docs/screenshots/typewriter.jpg" alt="The save screen of the typewriter, with one save"> | <img src="docs/screenshots/inventory.jpg" alt="Leon picks up an ink ribbon"> |
+| <img src="docs/screenshots/hall.jpg" alt="The great hall of the police station"> | <img src="docs/screenshots/typewriter.jpg" alt="The save screen of the typewriter, with one save"> | <img src="docs/screenshots/inventory.jpg" alt="Leon picks up an ink ribbon"> |
 
-<p align="center"><sub>Pictures from this port, at the original resolution.</sub></p>
+<p align="center"><sub>Pictures from this port, at four times the original resolution (4x), a new player's setting.</sub></p>
 
 ## What works
 
