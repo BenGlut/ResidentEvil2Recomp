@@ -161,7 +161,6 @@ To add the other disc later, open the other program in the same folder and do th
 
 Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
 settings in the setup window. Both discs use the same cards. Keep a copy of them before you change version.
-If you moved or renamed the folder after the installation, unzip the next version into a new one, then copy your memory cards.
 
 > [!TIP]
 > **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once

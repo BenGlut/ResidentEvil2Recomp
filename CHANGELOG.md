@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.2.0 - not released
+
+- Newer engine: the setup also works with a Python that has no certificates, and after the game folder was moved or copied.
+  OpenBIOS no longer cuts wrapped messages in games that use two of its text routines.
+
 ## 0.1.0 (2026-12-28)
 
 First version.
