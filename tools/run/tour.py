@@ -10,6 +10,7 @@ is loaded and the way is walked with the pad. Where the walk still fails the pla
 said at the end. A run without EXPLORE walks by those maps with the pad only.
 Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one. DIRECT=1 goes to
 each door by writing the position before anything else: no walk, no map.
+CHAIN=1 is the proof when the zombies are too much for the script: see the comment by CHAIN.
 To work on one room: MAKE=1 keeps a state at the entry of every room (slot 3 for the first, and so on); LAB=<room> TRIES=3
 then loads that room's state and walks it as the proof does, buttons only, as many times as asked. Neither run is the proof.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
@@ -406,20 +407,51 @@ if os.environ.get('RESUME') == '1':
     if not EXPLORE: fail('RESUME is for exploring')
     kept = json.load(open(KEPT)); way, done = kept['way'], kept['done']
     say('state', call('savestate', slot=1, op='load'), 'room', way[done]); frames(150)
-for here, then in list(zip(way, way[1:]))[done:]:
-    frames(50)
-    if MAKE: say(f'state of room {here}', call('savestate', slot=BASE + way.index(here), op='save')); frames(60)
-    room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
-    say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
+# CHAIN=1: the trip from the first street to the save, a room at a time. The engine keeps a state at each room's door; when the player
+# dies there (or the door is not passed) that state is loaded and the room is tried again, ROOM_TRIES times before going one room back.
+# Loading a state writes nothing by hand into the game. Every load is listed at the end. The save itself and load.py use no state.
+CHAIN = os.environ.get('CHAIN') == '1'; ROOM_TRIES = 8; loads = []; failed = {}
+
+def game_room():
+    """The room the game says it is in (disc 1): the stage byte, from 0, then two bytes on the room byte; "11A" is stage 1, room 0x1A."""
+    b = ram(0x800CB620, 3); return f'{b[0] + 1}{b[2]:02X}'
+
+def back(k, why):
+    """Load the state kept at the door of room k (or of the room before, after too many tries) and say which room that is."""
+    failed[k] = failed.get(k, 0) + 1; say(f'room {way[k]} try {failed[k]} failed: {why}')
+    if failed[k] > ROOM_TRIES and k: failed[k] = 0; k -= 1
+    if len(loads) >= 60 or failed.get(k, 0) > ROOM_TRIES: fail(f'gave up after {len(loads)} loads in room {way[k]}: {why}')
+    loads.append(way[k]); put(1); shots.clear()
+    say(f'load the state of room {way[k]}', call('savestate', slot=BASE + k, op='load')); frames(150)
+    return k
+
+k, fresh = done, True
+while k < len(way):
+    here = way[k]
+    if fresh:
+        frames(50)
+        if MAKE or CHAIN: say(f'state of room {here}', call('savestate', slot=BASE + k, op='save')); frames(60)
+    seen = game_room()
+    say(f'the game says room {seen}; player at {me()[:2]}, health {health()}'); shot(f'room-{seen}')
+    if seen != here: fail(f'the script expected room {here} and the game says {seen}')
     shots.clear()
-    if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
-    say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
-    if EXPLORE:
-        frames(100); done += 1
-        say('state kept', call('savestate', slot=1, op='save')); frames(60); json.dump(dict(way=way, done=done), open(KEPT, 'w'))
-frames(150)
-if MAKE: say(f'state of room {way[-1]}', call('savestate', slot=BASE + len(way) - 1, op='save')); frames(60)
-finish()
+    try:
+        if k == len(way) - 1:
+            finish()
+        else:
+            room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == way[k + 1] and not d['key'])
+            say(f'room {here}: to {way[k + 1]}, door at {door["x"]},{door["z"]}')
+            if not through(room, door): fail(f'the door from {here} to {way[k + 1]} was not passed; player at {me()}')
+            say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
+    except SystemExit as e:
+        if not CHAIN: raise
+        k, fresh = back(k, e), False
+        continue
+    k, fresh = k + 1, True
+    if k < len(way):
+        frames(200)                                  # the door plays before the next room shows
+        if EXPLORE: say('state kept', call('savestate', slot=1, op='save')); frames(60); json.dump(dict(way=way, done=k), open(KEPT, 'w'))
+if CHAIN: print(f'engine states loaded: {len(loads)} ({" ".join(loads)})')
 card = open(CARD, 'rb').read()
 print(f'writes into the game: health {writes}, position {len(placed)} {" ".join(placed)}, map points tried {probes}')
 if not EXPLORE and (writes or placed or probes): fail('a run that proves playing wrote into the game')

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """load.py: after tour.py saved, in a new run of the program: title menu, "load game", the first save, and wait until the player stands
-where tour.py left them (logs/saved-<disc>.txt). Buttons only. Pictures in logs/shots.
+where tour.py left them (logs/saved-<disc>.txt); then walk a few steps. Buttons only, no engine state. Pictures in logs/shots.
 Start: tools/heavy_lock.sh re2-route-load tools/run/route.sh load.py 1"""
 import os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from steps import W, fail, frames, pixels, press, ram, reach, report, say, shot, u8
+from steps import W, fail, frames, pixels, press, put, ram, reach, report, say, shot, u8
 
 DISC = os.environ.get('DISC', '1'); X = {'1': 0x800C6A34, '2': 0x800C69CC}[DISC]
 room, sx, sz = open(f'{W}/logs/saved-{DISC}.txt').read().split(); sx, sz = int(sx), int(sz)
@@ -22,4 +22,10 @@ else: fail('the room that was loaded never showed')
 frames(100); shot(f'loaded-{room}')
 if not there(): fail('the player left the saved place')
 say('the save was loaded: room', room, 'at', sx, sz)
+# And the game goes on: the player walks (back first: what was saved at is in front).
+for keys in ('DOWN', 'UP', 'DOWN'):
+    put(1, keys); frames(40); put(1); frames(10)
+    if not there(): break
+else: fail('the player does not walk after the load')
+say('walked on to', struct.unpack('<iii', ram(X, 12))); shot(f'walked-on-{room}')
 report()
