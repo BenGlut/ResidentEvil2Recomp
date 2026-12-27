@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rooms.py [disc] [from-room]: the doors, item spots and typewriters written in the room files of the disc (PL0/RDT for Leon, PL1 for
+"""rooms.py [disc] [from-room]: the doors, items, item box spots and typewriters written in the room files of the disc (PL0/RDT for Leon, PL1 for
 Claire), and the shortest chain of doors from a room to a typewriter. Room numbers as in the file names: 100 is ROOM1000.RDT (stage 1,
 room 00). Read from the room's script: Door_aot_set (0x3B, 32 bytes) and Aot_set (0x2C, 20 bytes) whose kind is 9 (save) or 10 (item box).
 The script is not decoded: a command is found by its bytes, so a line with odd numbers may be data that looks like one. A locked door
@@ -39,6 +39,10 @@ def rooms():
                 x, z, w, h = struct.unpack_from('<hhHH', d, i + 6)
                 if 0 < w < 8000 and 0 < h < 8000 and d[i + 1] < 32:
                     spots.append(dict(kind='typewriter' if d[i + 2] == 9 else 'item box', x=x + w // 2, z=z + h // 2, w=w, h=h))
+            elif d[i] == 0x4E and d[i + 2] == 2:                       # Item_aot_set, 22 bytes: item and count behind the box
+                x, z, w, h, item, count = struct.unpack_from('<hhHHHH', d, i + 6)
+                if 0 < w < 8000 and 0 < h < 8000 and d[i + 1] < 32 and 0 < item < 128 and count < 256:
+                    spots.append(dict(kind=f'item {item} x{count}', x=x + w // 2, z=z + h // 2, w=w, h=h))
         out[room] = (doors, spots)
     return out
 
