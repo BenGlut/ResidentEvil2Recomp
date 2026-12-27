@@ -80,6 +80,11 @@ def around_enemy(room, tx, tz):
             cost += max(0, 1500 - gap) / 1500 * 6 * (1 if d < 2500 else 0.4)
         if best is None or cost < best[0]: best = (cost, x + ux * reach, z + uz * reach)
     return best[1:] if best else None
+def keep_alive():
+    global writes
+    if EXPLORE and health() < 200:              # an enemy can kill between two looks
+        for i, v in enumerate((200, 0)): call('write_ram', addr=hex(P + 0x156 + i), val=hex(v))
+        writes += 1
 
 class Room:
     """What the script knows of a room: its collision entries on the ground floor, and the places where the player was really held.
