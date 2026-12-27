@@ -35,7 +35,7 @@ WAY = {
     '119': [(-6800, -20600), (12900, -20600)],
     '11A': [(-5000, -800), (7000, -800)],
     '11B': [(-9400, -21400), (8700, -21700), (11300, -16200)],
-    '200': [(-13700, -20000), (-13700, -13000), (-19500, -10000), (-19500, -2000)],
+    '200': [(-13700, -20000), (-13700, -13000)],
 }
 def me():
     b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
@@ -193,6 +193,14 @@ def map_way(room, tx, tz, near):
     room.probe = True; x, z, a = me(); room.way(x, z, tx, tz, near); room.probe = False
     say('state back', call('savestate', slot=2, op='load')); frames(150)
 
+def find_way(room, tx, tz):
+    """Exploring only: try the points of the grid from here to the place (the game is taken back afterwards) and say the way found."""
+    call('savestate', slot=2, op='save'); frames(60)
+    room.probe = True; room.held = []; room.map['free'] = {}; x, z, a = me(); path = room.way(x, z, tx, tz, 250); room.probe = False
+    say('state back', call('savestate', slot=2, op='load')); frames(150)
+    say(f'way found in room {room.name} from {x},{z} to {tx},{tz}: {path}')
+    for point in path[3::4]: walk(room, *point, 500, straight=True)
+
 def through(room, door):
     """Go to the door and open it. True when the player stands where the door leads."""
     ax, ay, az, adir = door['at']
@@ -249,6 +257,7 @@ def use(room, spot, name):
     known = room.map.get(name)
     if known:
         if room.name in WAY and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 2500: follow(room)
+        if EXPLORE and name == 'ribbon': find_way(room, *known)
         if not walk(room, known[0], known[1], 130, straight=room.name in WAY) and math.hypot(me()[0] - known[0], me()[1] - known[1]) > 400: fail(f'{name}: the place to use it from was not reached')
         face(spot['x'], spot['z']); before = pixels(shot(f'at-{name}')); press('CROSS', after=80); return
     if not EXPLORE: fail(f'{name}: no place to use it from is known; run once with EXPLORE=1')
