@@ -30,7 +30,7 @@ def still():
         if me()[:2] == a: return
 def keep_alive():
     global writes
-    if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 80:
+    if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 200:      # an enemy can kill between two looks
         for i, v in enumerate((200, 0)): call('write_ram', addr=hex(P + 0x156 + i), val=hex(v))
         writes += 1
 
@@ -136,7 +136,7 @@ def through(room, door):
         put(1); press('CROSS', after=20)
         for _ in range(16):
             if arrived(): frames(100); return True
-            frames(15)
+            keep_alive(); frames(15)
         press('CROSS', after=60)                   # a message on the way
         return arrived()
     near = max(door['w'], door['h']) // 2 + 500
@@ -147,14 +147,15 @@ def through(room, door):
         near = max(350, near - 300)
     for reach in (0, min(door['w'], door['h']) // 2 + 300, max(door['w'], door['h']) // 2 + 300):
         for x, z, look in around(door['x'], door['z'], reach):
-            place(x, z); frames(10); face(*look)
+            keep_alive(); place(x, z); frames(10); face(*look)
             if open_it(): placed.append(f'door {room.name}'); return True
     if EXPLORE:                                    # say what the game does, so the next try is not blind
         def now(): b = struct.unpack('<iii', ram(P + 0x38, 12)); return (*b, me()[2], struct.unpack('<h', ram(P + 0x156, 2))[0])
         place(door['x'], door['z']); frames(10); face(door['x'] + 1000, door['z'])
         say('at the door (x, y, z, direction, health):', now()); shot('door-here')
         for keys in ('UP', 'DOWN', 'LEFT', 'CROSS'):
-            put(1, keys); frames(12); put(1); frames(6); say('after', keys, now(), 'arrived', arrived()); shot(f'door-after-{keys}')
+            keep_alive(); put(1, keys); frames(12); put(1); frames(6); say('after', keys, now(), 'arrived', arrived()); shot(f'door-after-{keys}')
+        for i in range(3): frames(40); shot(f'door-later-{i}')      # a message is written letter by letter
     return False
 
 def loaded():
@@ -167,6 +168,7 @@ def loaded():
 
 found = loaded(); say('rooms in memory:', found)
 if len(found) != 1: fail(f'the room being played is not told by the memory: {found}')
+if EXPLORE: say('turbo', call('turbo', enabled=1))      # exploring measures nothing
 way = R['chain'](ROOMS, found[0], lambda spots: any(s['kind'] == 'typewriter' for s in spots))
 x, z, a = me()
 CARD = f'{W}/saves-test/card1.mcd'; before = open(CARD, 'rb').read()
