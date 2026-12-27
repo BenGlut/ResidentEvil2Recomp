@@ -56,14 +56,16 @@ def still():
 def height(): return struct.unpack('<i', ram(P + 0x3C, 4))[0]      # up is negative, 1800 a floor
 def health(): return struct.unpack('<h', ram(P + 0x156, 2))[0]
 
-# The enemies (read only; disc 1): one record each, 0x7AF4 apart, laid out as the player's. Bit 0 of the first byte: in the room.
-EM, EM_STEP = 0x80146610, 0x7AF4
+# The enemies (read only; disc 1): a table of pointers to their records, laid out as the player's (place at 0x38). An unused entry
+# points to EM_NONE. Bit 0 of a record's first byte: in the room. Health is not looked at: not every kind of enemy keeps it there.
+EM_TABLE, EM_NONE = 0x800C6C20, 0x800CB050
 def enemies():
-    """(distance, x, z) of the living enemies on the player's floor, nearest first."""
+    """(distance, x, z) of the enemies on the player's floor, nearest first."""
     x0, z0, _ = me(); h = height(); out = []
-    for k in range(10):
-        b = ram(EM + k * EM_STEP, 0x158)
-        if not b[0] & 1 or not 0 < struct.unpack_from('<h', b, 0x156)[0] < 1000: continue
+    for q in struct.unpack('<16I', ram(EM_TABLE, 64)):
+        if q == EM_NONE or not 0x80100000 <= q < 0x801FF000: continue
+        b = ram(q, 0x44)
+        if not b[0] & 1: continue
         x, y, z = struct.unpack_from('<iii', b, 0x38)
         if abs(y - h) < 900 and abs(x) < 33000 and abs(z) < 33000: out.append((math.hypot(x - x0, z - z0), x, z))
     return sorted(out)
@@ -353,6 +355,8 @@ if os.environ.get('LAB'):
             else:
                 room = Room(name); door = next(d for d in ROOMS[name][0] if d['to'] == way[k + 1] and not d['key']); ok = through(room, door)
             results.append(f'{"passed" if ok else "not passed"}, health {health()}')
+            if ok and os.environ.get('SAVE_NEXT') == '1' and k + 1 < len(way):        # make the next room's state again
+                frames(200); say(f'state of room {way[k + 1]}', call('savestate', slot=BASE + k + 1, op='save')); frames(60); break
         except SystemExit as e: results.append(str(e))
         say(f'LAB {name} try {n + 1}: {results[-1]}')
     print(f'LAB {name}:', ' | '.join(results)); report(); sys.exit(0)
