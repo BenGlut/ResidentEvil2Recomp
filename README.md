@@ -36,6 +36,12 @@
 </div>
 
 <p align="center">
+
+**Languages in the game:** 🇫🇷 French
+
+</p>
+
+<p align="center">
   The guide in your language:
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/resident-evil-2/">English</a> ·
   <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/resident-evil-2/">Français</a> ·
@@ -81,9 +87,9 @@
 | | | |
 |---|---|---|
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Played** | By a script in Easy mode, from the start of Leon's game to the first save, room by room (nine rooms): after a death the room was started again (twice) |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | Full speed in each of those nine rooms: 49.7 of the game's 50 steps a second, with a new player's settings (4x), on a Mac mini M4 |
-| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | |
-| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | Full speed in each of those nine rooms: 49.7 of the game's 50 steps a second, with a new player's settings (4x), on a Mac mini M4; 49.6 or more on a MacBook Pro M1 |
+| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | The game takes up to 0.23 GB while you play (Mac mini M4, thirty minutes) |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | The music of the police hall is as loud as a second model of the console's sound chip plays the same notes (0.1 dB apart). Three runs of thirty minutes on a real sound device at volume zero (Mac mini M4): one without a gap, two with one short gap each, after 16 and 18 minutes. Nobody has listened to it yet |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A game saved at a typewriter, then loaded after restarting |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | French only: it is the French version of the discs |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |

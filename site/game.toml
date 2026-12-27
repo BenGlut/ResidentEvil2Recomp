@@ -66,11 +66,18 @@ area = "Speed"
 state = "Full speed (49.7 of the game's 50 steps a second) in each of the nine rooms of that way, at 4x, on a Mac mini M4"
 
 [[status]]
+area = "Thirty minutes without a stop"
+state = "Random buttons from new games, on a Mac mini M4: full speed throughout, three times"
+
+[[status]]
 area = "Claire"
 state = "A new game started and the first street walked, by a script, on an Apple Silicon Mac"
 
 [[known_issues]]
 text = "No person has played it yet: only test scripts."
+
+[[known_issues]]
+text = "A very short gap in the sound can happen: two of three 30-minute test runs on a Mac mini M4 had one each."
 
 [[known_issues]]
 text = "The backgrounds are the console's own pictures: no HD pack and no wide screen."
