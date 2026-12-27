@@ -24,7 +24,9 @@ if [ "${SOUND:-}" = real ]; then
   unset SDL_AUDIO_DRIVER SDL_AUDIODRIVER; [ -f "$S" ] && cp "$S" logs/settings.before; printf '[audio]\nvolume = 0\n' > "$S"; MUTED=1
 fi
 restore() { [ -n "$MUTED" ] || return 0; if [ -f logs/settings.before ]; then mv logs/settings.before "$S"; else rm -f "$S"; fi; }
-G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }; restore' EXIT
+# A compiler the game started for itself keeps the debug port open after the game has stopped: the next run waits for the port here.
+free_port() { for _ in $(seq 240); do listening || return 0; sleep 0.5; done; echo "port 4381 is still in use after the game stopped"; }
+G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; free_port; }; restore' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
   echo "window: $1"
   ( cd "$DIR" && exec ./$EXE --no-launcher "$1" --game $CFG --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4381 ) > logs/game.log 2>&1 &
