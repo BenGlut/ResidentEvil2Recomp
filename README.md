@@ -17,15 +17,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BenGlut/ResidentEvil2Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/ResidentEvil2Recomp?label=version&color=a874f0" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/ResidentEvil2Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/ResidentEvil2Recomp?label=version&color=8c2f45" alt="Latest version"></a>
   <a href="https://github.com/BenGlut/ResidentEvil2Recomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/ResidentEvil2Recomp/total?color=555" alt="Downloads"></a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/leon.jpg" alt="Leon in the burning street of Raccoon City at the start of the game" width="760">
+  <img src="docs/readme/hero.webp" alt="Leon and three zombies in a burning street of Raccoon City, then the owner of the gun shop. A line moves across the picture: the resolution of the console on its left, the recompiled game on its right" width="820">
 </p>
 
-<p align="center"><sub>Recorded from this port.</sub></p>
+<p align="center"><sub>Recorded from this port, played by a script. Left of the line: the resolution of the console. Right: the recompiled game, 4x. The backgrounds are the console's own pictures on both sides.</sub></p>
 
 <div align="center">
 
@@ -115,7 +115,8 @@ folder of its own, for example `Documents/ResidentEvil2`.
 
 You need the **French PlayStation version**: disc 1 (Leon, SLES-00973) and/or disc 2 (Claire, SLES-10973). Each disc is a `.cue`
 file with its **2 `.bin` files** beside it. One disc is enough to play its own story. To make images from your own discs, use
-[redumper](https://github.com/superg/redumper) with a CD drive.
+[redumper](https://github.com/superg/redumper) with a CD drive. In the disc catalogues their names are
+**`Resident Evil 2 (France) (Disc 1)`** and **`Resident Evil 2 (France) (Disc 2)`**.
 
 ### 3. Install the build tools (once)
 
@@ -125,7 +126,7 @@ The game is compiled on your computer, so it needs a C compiler and a few tools.
 |---|---|
 | **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
 | **Windows** | Nothing: the kit fetches its own tools. |
-| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
+| **Linux** | A compiler, CMake, Ninja, Python 3.11 or newer, and the development files of zlib, OpenGL, X11, Wayland and the sound system. The command for Ubuntu 24.04 is below. |
 
 ```bash
 xcode-select --install
@@ -133,6 +134,18 @@ xcode-select --install
 
 ```bash
 brew install cmake ninja python
+```
+
+On macOS, if you use a Python from python.org instead, open its `Install Certificates.command` (Applications, Python folder) once **before** the setup. Without certificates the setup
+cannot download one of its tools, and the game runs a very small part of its code more slowly.
+
+**Ubuntu 24.04** (tried on a fresh one with the kit of Micro Machines V3: the setup window opens and its first step passes; the whole build is not proven yet):
+
+```bash
+sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev \
+  libgl1-mesa-dev libopengl0 libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+  libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev \
+  wayland-protocols libdecor-0-dev libasound2-dev libpulse-dev libudev-dev
 ```
 
 ### 4. Start the game and let it build itself
@@ -148,6 +161,7 @@ To add the other disc later, open the other program in the same folder and do th
 
 Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
 settings in the setup window. Both discs use the same cards. Keep a copy of them before you change version.
+If you moved or renamed the folder after the installation, unzip the next version into a new one, then copy your memory cards.
 
 > [!TIP]
 > **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
