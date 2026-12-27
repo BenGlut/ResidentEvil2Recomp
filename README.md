@@ -80,8 +80,8 @@
 
 | | | |
 |---|---|---|
-| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Played** | |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Played** | By a script in Easy mode, from the start of Leon's game to the first save, room by room (nine rooms): after a death the room was started again (twice) |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | Full speed in each of those nine rooms: 49.7 of the game's 50 steps a second, with a new player's settings (4x), on a Mac mini M4 |
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | |
 | <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A game saved at a typewriter, then loaded after restarting |
@@ -89,7 +89,7 @@
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is an **early version**. Only scripts have played it, on macOS (Apple Silicon); no person has played it yet, and a real controller
-is not tested. The pictures are those of the console: no HD, no wide screen yet. Tell us how far you get:
+is not tested. The backgrounds are the console's own pictures: no HD pack and no wide screen yet. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/ResidentEvil2Recomp/issues) with your system and the place in the game.
 
 ## Play in four steps
@@ -152,18 +152,19 @@ settings in the setup window. Both discs use the same cards. Keep a copy of them
 
 ## Controls
 
-The buttons of the original pad, on the keyboard:
+The buttons of the original pad, on the keyboard. What each does is the game's own screen **Options → Config. touches, type A**:
 
 | Pad | Key | In the game |
 |:---:|:---:|---|
-| D-pad | Arrow keys | |
-| Cross | `X` | |
-| Square | `Z` | |
-| Circle | `S` | |
-| Triangle | `A` | |
-| R1 | `W` | |
-| Start | `Enter` | |
-| Select | Right `Shift` | |
+| D-pad Up / Down | `↑` `↓` | Walk forward, step back |
+| D-pad Left / Right | `←` `→` | Turn |
+| Cross | `X` | Action, confirm, attack while aiming |
+| Square | `Z` | Run |
+| Circle | `S` | Status screen: health and items |
+| Triangle | `A` | Cancel |
+| R1 | `W` | Aim; with `↑` or `↓`, attack high or low |
+| Start | `Enter` | Options |
+| Select | Right `Shift` | Opens the options too |
 
 Every key can be changed in the launcher's **Controller** page.
 

@@ -74,6 +74,20 @@ First street, standing, ten seconds, both discs alike (2026-12-26, Mac mini M4, 
 - **Host:** 24.9 pictures a second shown, median 40.1 ms, 99th percentile 47 ms, one late picture in ten seconds. A machine that
   renders nothing on a screen: this says nothing about a real window.
 
+The way from the start to the first save (2026-12-27, Mac mini M4, the program of the macOS kit), played by a script in Easy mode from the
+start to the first save, room by room: at each room's door the test keeps a save state of the program; if Leon dies in a room, it goes back to
+that state and tries again (`CHAIN=1 tools/run/tour.py`). Nothing is written into the game's memory. Rooms read from the game (stage and room
+bytes at `0x800CB620` and `0x800CB622`): 100, 101, 102, 118, 119, 11A, 11B, 103, 200, two retries in 11B. Then a save on the memory card, a new
+run of the program, "load game" from the title menu, and a few steps (`tools/run/load.py`), without any state. A script that shoots badly is
+what kept this from being one unbroken run: every unbroken try died.
+
+Each of the nine rooms again from its state, 15 seconds each, with a new player's video settings (4x; `PLAYER_VIDEO=1 tools/run/rooms_speed.py`):
+49.72 to 49.77 VBlanks a second (the game's rate is 49.75), no sound underrun, no unknown code. In room 101 nothing was heard (the shop is silent
+while nobody moves).
+
+Enemies: a table of 16 pointers at `0x800C6C20`; each record has its state in bytes 4 to 8 (byte 5: 3 attacking, 5 down, 7 dead), its position
+from `+0x38` and its health (16 bits, signed) at `+0x156`.
+
 ## Rooms, walls and the player
 
 `tools/run/rooms.py` reads them from the room files (`PL0/RDT` for Leon, `PL1` for Claire; 125 each). Seen in the game on disc 1

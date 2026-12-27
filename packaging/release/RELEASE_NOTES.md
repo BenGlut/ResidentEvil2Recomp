@@ -7,4 +7,12 @@ Resident Evil 2 for the PlayStation, the French version (SLES-00973 and SLES-109
 - No BIOS file to find: the free OpenBIOS is built in.
 - Keyboard or controller.
 
-Tested: TO CHECK
+Tested on macOS (Apple Silicon), by scripts only, no person has played it yet:
+
+- Leon, from a new game in Easy mode to the first typewriter, buttons only, room by room: after a death that room was started again (twice).
+- A game saved there, then loaded after restarting the program, from the game's own menu.
+- Full speed (49.7 of 50 steps a second) in each of those nine rooms, at 4x, on a Mac mini M4.
+- Claire: a new game and the first street.
+- TO CHECK: thirty minutes without a stop.
+
+The Windows kit starts in an automated test; the Linux kit is built only. Neither was played.

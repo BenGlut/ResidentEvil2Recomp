@@ -32,7 +32,7 @@ memory = ""
 measured_on = "Mac mini M4"
 
 [systems]
-macos = "built"
+macos = "played"
 windows = "built"
 linux = "built"
 
@@ -55,11 +55,15 @@ text = "One kit for both discs, and the free OpenBIOS is in it: no BIOS file to 
 
 [[status]]
 area = "Leon, from a new game to the first typewriter"
-state = "Played by a script on macOS (Apple Silicon), which placed the character in front of some doors: not yet a route by buttons alone"
+state = "Played by a script in Easy mode on macOS (Apple Silicon), buttons only, room by room: after a death that room was started again (twice)"
 
 [[status]]
 area = "Memory card"
-state = "A game saved at the typewriter of the police station, then loaded after a restart, on an Apple Silicon Mac"
+state = "A game saved at the typewriter of the police station, then loaded after a restart from the game's own menu, on an Apple Silicon Mac"
+
+[[status]]
+area = "Speed"
+state = "Full speed (49.7 of the game's 50 steps a second) in each of the nine rooms of that way, at 4x, on a Mac mini M4"
 
 [[status]]
 area = "Claire"
@@ -69,4 +73,4 @@ state = "A new game started and the first street walked, by a script, on an Appl
 text = "No person has played it yet: only test scripts."
 
 [[known_issues]]
-text = "The pictures are those of the console: no HD and no wide screen."
+text = "The backgrounds are the console's own pictures: no HD pack and no wide screen."
