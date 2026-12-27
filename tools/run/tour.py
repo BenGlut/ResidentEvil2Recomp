@@ -7,7 +7,7 @@ EXPLORE=1 is for finding the way and code nobody translated, and proves nothing 
 collision (the player is put on a point; a point the game does not push them off is free), keeps the maps and the places where the action
 button answers in logs/maps, and writes health back to 200 when it falls under 80. Where the walk still fails the player is put in front
 of the door. All writes are counted and said at the end. A run without EXPLORE walks by those maps with the pad only.
-RESUME=1 (with EXPLORE=1) starts in the last room, from the state the run before kept in slot 1.
+Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
 import heapq, json, math, os, runpy, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -23,6 +23,11 @@ MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 def me():
     b = ram(P + 0x38, 12); x, y, z = struct.unpack('<iii', b)
     return x, z, struct.unpack('<h', ram(P + 0x76, 2))[0] % 4096
+def still():
+    """Wait until the player stands: a point tried while they still move would look closed."""
+    for _ in range(20):
+        a = me()[:2]; frames(4)
+        if me()[:2] == a: return
 def keep_alive():
     global writes
     if EXPLORE and struct.unpack('<h', ram(P + 0x156, 2))[0] < 80:
@@ -74,7 +79,7 @@ class Room:
         key = f'{cell[0]},{cell[1]}'
         if key not in self.map['free']:
             if not EXPLORE: return False
-            if getattr(self, 'home', None) is None: self.home = me()[:2]; put(1)
+            if getattr(self, 'home', None) is None: put(1); still(); self.home = me()[:2]
             x, z = cell[0] * GRID, cell[1] * GRID; keep_alive(); place(x, z); frames(3); probes += 1
             px, pz, _ = me(); self.map['free'][key] = int(abs(px - x) < 40 and abs(pz - z) < 40)
         return self.map['free'][key]
@@ -144,6 +149,12 @@ def through(room, door):
         for x, z, look in around(door['x'], door['z'], reach):
             place(x, z); frames(10); face(*look)
             if open_it(): placed.append(f'door {room.name}'); return True
+    if EXPLORE:                                    # say what the game does, so the next try is not blind
+        def now(): b = struct.unpack('<iii', ram(P + 0x38, 12)); return (*b, me()[2], struct.unpack('<h', ram(P + 0x156, 2))[0])
+        place(door['x'], door['z']); frames(10); face(door['x'] + 1000, door['z'])
+        say('at the door (x, y, z, direction, health):', now()); shot('door-here')
+        for keys in ('UP', 'DOWN', 'LEFT', 'CROSS'):
+            put(1, keys); frames(12); put(1); frames(6); say('after', keys, now(), 'arrived', arrived()); shot(f'door-after-{keys}')
     return False
 
 def loaded():
@@ -180,17 +191,20 @@ def use(room, spot, name):
             room.map[name] = [x, z]; room.keep(); say(name, 'answers at', x, z); shot(f'found-{name}'); return
     room.keep(); fail(f'{name}: the button answers nowhere around it')
 
+KEPT = f'{MAPS}/disc{DISC}-kept.json'; done = 0
 if os.environ.get('RESUME') == '1':
     if not EXPLORE: fail('RESUME is for exploring')
-    r = call('savestate', slot=1, op='load'); say('state', r); frames(150)
-else:
-    for here, then in zip(way, way[1:]):
-        frames(50); room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
-        say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
-        if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
-        say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
-    frames(150)
-    if EXPLORE: say('state kept', call('savestate', slot=1, op='save')); frames(100)
+    kept = json.load(open(KEPT)); way, done = kept['way'], kept['done']
+    say('state', call('savestate', slot=1, op='load'), 'room', way[done]); frames(150)
+for here, then in list(zip(way, way[1:]))[done:]:
+    frames(50); room = Room(here); door = next(d for d in ROOMS[here][0] if d['to'] == then and not d['key'])
+    say(f'room {here}: to {then}, door at {door["x"]},{door["z"]}; player at {me()[:2]}'); shot(f'room-{here}')
+    if not through(room, door): fail(f'the door from {here} to {then} was not passed; player at {me()}')
+    say('passed, player at', me()[:2], f'map of {here}: {sum(room.map["free"].values())} points free of {len(room.map["free"])} tried')
+    if EXPLORE:
+        frames(100); done += 1
+        say('state kept', call('savestate', slot=1, op='save')); frames(60); json.dump(dict(way=way, done=done), open(KEPT, 'w'))
+frames(150)
 
 room = Room(way[-1]); shot(f'room-{way[-1]}')
 spots = ROOMS[way[-1]][1]
