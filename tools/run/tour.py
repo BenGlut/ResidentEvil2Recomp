@@ -7,7 +7,8 @@ EXPLORE=1 is for finding the way and code nobody translated, and proves nothing 
 collision (the player is put on a point; a point the game does not push them off is free), keeps the maps and the places where the action
 button answers in logs/maps, and writes health back to 200 when it falls under 80. Where the walk still fails the player is put in front
 of the door. All writes are counted and said at the end. A run without EXPLORE walks by those maps with the pad only.
-Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one.
+Exploring keeps a state in slot 1 after each door; RESUME=1 (with EXPLORE=1) starts again from the last one. DIRECT=1 goes to
+each door by writing the position before anything else: no walk, no map.
 Start: tools/heavy_lock.sh re2-route-tour tools/run/route.sh tour.py 1     (disc 1: the addresses of disc 2 are not checked)"""
 import heapq, json, math, os, runpy, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -17,7 +18,7 @@ DISC = os.environ.get('DISC', '1')
 start = runpy.run_path(f'{HERE}/first_room.py'); P = start['X'] - 0x38
 sys.argv = ['rooms', DISC]; R = runpy.run_path(f'{HERE}/rooms.py'); ROOMS = R['rooms']()
 FILES = {name[4:7]: (lba, size) for name, lba, size in R['folder'](f'PL{int(DISC) - 1}', 'RDT') if name.startswith('ROOM')}
-writes = 0; placed = []; probes = 0; EXPLORE = os.environ.get('EXPLORE') == '1'
+writes = 0; placed = []; probes = 0; EXPLORE = os.environ.get('EXPLORE') == '1'; DIRECT = EXPLORE and os.environ.get('DIRECT') == '1'
 MAPS = f'{W}/logs/maps'; os.makedirs(MAPS, exist_ok=True); GRID = 250
 
 def me():
@@ -143,7 +144,8 @@ def through(room, door):
         press('CROSS', after=60)                   # a message on the way
         return arrived()
     near = max(door['w'], door['h']) // 2 + 500; up = -1800 * door['floor']
-    for attempt in range(2):
+    entry = ram(P, 0x200)                          # to say what changed if the door stays shut
+    for attempt in range(0 if DIRECT else 2):
         walk(room, door['x'], door['z'], near, arrived)
         face(door['x'], door['z']); put(1, 'UP'); frames(10)
         if open_it(): return True
@@ -155,6 +157,8 @@ def through(room, door):
     if EXPLORE:                                    # say what the game does, so the next try is not blind
         def now(): b = struct.unpack('<iii', ram(P + 0x38, 12)); return (*b, me()[2], struct.unpack('<h', ram(P + 0x156, 2))[0])
         place(door['x'], door['z'], up); frames(10); face(door['x'] + 1000, door['z'])
+        at_door = ram(P, 0x200)
+        say('player bytes that changed since the room was entered:', ' '.join(f'{i:03x}:{a:02x}>{b:02x}' for i, (a, b) in enumerate(zip(entry, at_door)) if a != b and a < 9 and b < 9))
         say('at the door (x, y, z, direction, health):', now()); shot('door-here')
         for keys in ('UP', 'DOWN', 'LEFT', 'CROSS'):
             keep_alive(); put(1, keys); frames(12); put(1); frames(6); say('after', keys, now(), 'arrived', arrived()); shot(f'door-after-{keys}')
