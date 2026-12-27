@@ -16,6 +16,12 @@ is Claire's: `PL1`. Each program: 987,136 bytes, load 0x80010000, entry 0x80073E
 `COMMON/BIN` load at the same addresses on both, but every one of them differs. So an address found on one disc is looked for on the other by
 its code. The disc is chosen at the start, like a second game: the two share their save (both programs use `BESLES-00973`).
 
+Module by module (2026-12-27, the words of the code parts of `aot/overlays*.json` side by side, on this Mac): the thirteen parts and the
+47 enemy images have the same sizes on both discs. Of 19,566 words of the parts, 18,294 are identical, 1,269 differ only by an address
+(a jump target, or the 16-bit part of one) and 3 otherwise; of 244,157 words of enemy code, 235,211, 8,939 and 7. So it is the same code
+linked twice: what is learnt on one disc holds on the other, at other addresses. No image is identical byte for byte, so each program is
+still translated on its own.
+
 ## Code
 
 - `COMMON/BIN/*.BIN`, raw code, loaded by the program over its free memory (its table of addresses: 0x80010520): TITLE and DIEDEMO at 0x80190000,

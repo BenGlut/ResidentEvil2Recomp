@@ -3,7 +3,7 @@
   reach('title', lambda: u32(MENU) == MAIN, keys='START CROSS')   press the keys in turn until the memory says yes, or fail with a picture
 reach() presses as soon as the picture was the same three times (a legal screen, a menu that waits), and every `patience` frames at the latest
 (a moving picture that waits). A pulsing word or a small sprite counts as the same picture. Fails loudly: exit 1, picture <name>-failed.png."""
-import os, struct, sys, time, zlib
+import os, struct, sys, time, zlib, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dbg import call, frames, picture
 W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -81,9 +81,21 @@ def reach(name, there, keys='START CROSS', limit=150, port=1, every=40, patience
             press(keys[k % len(keys)], port); k += 1; still = 1; last = frame()
         else: frames(every)
     fail(f'{name} never came in {limit} s and {k} presses')
+def keep_interpreted():
+    """The addresses the interpreter ran in this run, added to logs/interp-disc<n>.json (tools/run/interp_list.py reads them)."""
+    path = f'{W}/logs/interp-disc{os.environ.get("DISC", "1")}.json'; all_ = json.load(open(path)) if os.path.exists(path) else {}
+    skip = 0
+    while True:
+        r = call('dirty_ram_stats', skip=skip); rows = r.get('per_pc', [])
+        for e in rows: all_[e['pc']] = max(all_.get(e['pc'], 0), e['insns'])
+        skip += len(rows)
+        if not rows or skip >= r.get('per_pc_matching', 0): break
+    json.dump(all_, open(path, 'w'))
+    print('interpreted addresses kept:', len(all_), '->', os.path.relpath(path, W))
 def report():
     """The three figures every route ends with. Fails on code that nobody translated."""
     m = call('dispatch_stats'); print('unknown dispatches:', m); print('interpreter:', call('dirty_ram_stats').get('insns_run'), 'instructions')
+    keep_interpreted()
     a = call('audio_stats'); o = a.get('out', {}); print('sound:', [(t['name'], t['audible'], t['peak']) for t in a['taps']], 'underruns', o.get('underruns'))
     if m.get('miss_total') != 0: fail('code was called that nobody translated')
 
