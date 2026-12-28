@@ -12,8 +12,10 @@ def me(): x, y, z = struct.unpack('<iii', ram(X, 12)); return x, z
 r = call('savestate', slot=slot, op='load'); say('load', r)
 frames(200); at = me(); say('the game says room', room(), 'player at', at); shot(f'state-{slot}')
 if room() != want: fail(f'the state of slot {slot} did not load: the game says room {room()}, not {want}')
-for keys in ('UP', 'DOWN', 'LEFT UP'.replace(' ', '+')):
-    put(1, keys); frames(40); put(1); frames(10)
+for turn in range(20):                                # the state may sit in the room's entry scene: the pad is dead until it ends
+    put(1, ('UP', 'DOWN', 'LEFT+UP')[turn % 3]); frames(40); put(1); frames(10)
     if me() != at: break
+    frames(150)
 else: fail('the player does not walk after the state was loaded')
+say('control after', turn, 'waits')
 say('walked to', me()); shot(f'state-{slot}-walked'); report()
