@@ -47,20 +47,23 @@ python3 tools/run/from_launcher.py "$K" old "$CUE1"
 S=saves; [ -f "$K/$S/card1.mcd" ] || S=build-release/saves; [ -f "$K/$S/card1.mcd" ] || { echo "FAILED: the game made no card"; exit 1; }
 echo "the game keeps its cards in: $S"
 cp "$CARDS/card1.mcd" "$K/$S/card1.mcd"; mkdir -p "$K/$S/openbios"; cp "$CARDS"/state_* "$K/$S/openbios/"
-kept > "$T/kept.before"; echo "kept files: $(wc -l < "$T/kept.before" | tr -d ' ')"
+settings() { (cd "$K" && for p in settings.toml build-release/settings.toml build-release/mods/state.toml; do
+  if [ -f "$p" ]; then echo "== $p"; cat "$p"; fi; done); }
+settings > "$T/settings.before"; kept > "$T/kept.before"; echo "kept files: $(wc -l < "$T/kept.before" | tr -d ' ')"
 if [ "$NEW" = - ]; then cp logs/shots/*.png logs/gate-shots/ 2>/dev/null || true; find "$K" -maxdepth 3 \( -name '*.toml' -o -name '*.mcd' \) -newer "$OLD" | sed "s|$K/||"; echo "OLD ONLY done"; exit 0; fi
 
-n="$(unzip -Z1 "$NEW" | grep -ciE '\.mcd$|^saves/.|state_[0-9]' || true)"; echo "save files in the new zip: $n"
+n="$(unzip -Z1 "$NEW" | grep -v '^psxrecomp/runtime/tests/' | grep -ciE '\.mcd$|^saves/.|state_[0-9]' || true)"; echo "save files in the new zip: $n"
 # The update check looks for a program 300 s older than the build's version file: the old programs must have that age.
 a=$(( $(date +%s) - $(stat -f %m "$K/build-release/Resident_Evil_2_Claire") )); [ $a -lt 310 ] && sleep $((310 - a))
 ditto -x -k "$NEW" "$K"
 echo "== new version $(cat "$K/VERSION") unzipped over it"; says unzipped
 setup 1 upd; echo "after Leon's update:"; says leon-updated
 setup 2 upd; echo "after Claire's update:"; says both-updated
-kept > "$T/kept.after"; if diff "$T/kept.before" "$T/kept.after" > "$T/kept.diff"; then echo "saves, states and settings: unchanged by the update"; else echo "CHANGED by the update:"; cat "$T/kept.diff"; fi
+kept > "$T/kept.after"; if diff "$T/kept.before" "$T/kept.after" > "$T/kept.diff"; then echo "saves, states and settings: unchanged by the update"; else echo "CHANGED by the update:"; cat "$T/kept.diff"; settings > "$T/settings.after"; diff "$T/settings.before" "$T/settings.after" || true; fi
 echo "codegen hash, updated: $("$(find "$K/build-release" -name psxrecomp-game -type f | head -1)" --codegen-hash)"
 echo "== PLAY from the launcher, updated: the card save from the menu, then the old state"
-python3 tools/run/from_launcher.py "$K" updated - load.py old_state.py,11,200 || echo "FAILED: play after the update"
+python3 tools/run/from_launcher.py "$K" updated - load.py || echo "FAILED: card save after the update"
+python3 tools/run/from_launcher.py "$K" updated-state - old_state.py,11,200 || echo "FAILED: old state after the update"     # its own launch: it starts from the title
 cp logs/shots/*.png logs/gate-shots/ 2>/dev/null || true
 echo "== five minutes, speed and sound, updated program"
 SOAK_MINUTES=5 PLAYER_VIDEO=1 DIR="$K/build-release" bash tools/run/route.sh soak.py 1 > logs/kitupdate-soak.log 2>&1; echo "soak rc $?"
