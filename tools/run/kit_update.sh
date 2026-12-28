@@ -36,12 +36,12 @@ says() { # <label>: what each setup program says when the player opens it (nothi
   done
 }
 # what the player keeps: every memory card, save state and settings file of the folder, with its content
-kept() { (cd "$K" && find . \( -name '*.mcd' -o -name '*.pst' -o -name 'state_*' -o -name 'settings.toml' \) -type f -print0 | sort -z | xargs -0 md5 -r 2>/dev/null) ; }
+kept() { (cd "$K" && find saves build-release/saves settings.toml build-release/settings.toml build-release/mods/state.toml -type f -print0 2>/dev/null | sort -z | xargs -0 md5 -r); }
 
 mkdir "$K"; ditto -x -k "$OLD" "$K"
 echo "== old version $(cat "$K/VERSION"), set up now"; setup 1 old; setup 2 old
 python3 tools/run/from_launcher.py "$K" old "$CUE1"
-S="$(cd "$K" && dirname "$(find . -name 'card1.mcd' -type f | head -1)")"; [ -n "$S" ] && [ -f "$K/$S/card1.mcd" ] || { echo "FAILED: the game made no card"; exit 1; }
+S=saves; [ -f "$K/$S/card1.mcd" ] || S=build-release/saves; [ -f "$K/$S/card1.mcd" ] || { echo "FAILED: the game made no card"; exit 1; }
 echo "the game keeps its cards in: $S"
 cp "$CARDS/card1.mcd" "$K/$S/card1.mcd"; mkdir -p "$K/$S/openbios"; cp "$CARDS"/state_* "$K/$S/openbios/"
 kept > "$T/kept.before"; echo "kept files: $(wc -l < "$T/kept.before" | tr -d ' ')"
