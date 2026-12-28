@@ -160,8 +160,8 @@ sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev
 To add the other disc later, open the other program in the same folder and do the same with its `.cue` file.
 
 **Coming from an earlier version?** Unzip the new one **into the same folder**, replacing the files, then open each program you use and
-click **Generate & rebuild** once in each. Your saves and settings stay. On macOS, do it in Terminal, because Finder would replace the
-whole folder, saves included (adjust the two paths):
+click **Generate & rebuild** once in each. Your saves and settings stay. On macOS, do it in Terminal: a double-click on the zip makes a
+second folder, and dragging a folder onto one of the same name in the Finder replaces it (adjust the two paths):
 
 ```bash
 ditto -x -k ~/Downloads/ResidentEvil2Recomp-*-macos-arm64.zip ~/Documents/ResidentEvil2
