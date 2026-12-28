@@ -139,7 +139,7 @@ brew install cmake ninja python
 On macOS, if you use a Python from python.org instead, open its `Install Certificates.command` (Applications, Python folder) once **before** the setup. Without certificates the setup
 cannot download one of its tools, and the game runs a very small part of its code more slowly.
 
-**Ubuntu 24.04** (tried on a fresh one with the kit of Micro Machines V3: the setup window opens and its first step passes; the whole build is not proven yet):
+**Ubuntu 24.04** (tried on a fresh one with the kit of Micro Machines V3: installed, built and started):
 
 ```bash
 sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev \
