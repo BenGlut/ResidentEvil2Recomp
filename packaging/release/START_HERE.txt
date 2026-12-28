@@ -9,6 +9,11 @@ The French PlayStation version: two discs, two programs in this folder.
    beside it.
 3. Click "Generate & rebuild" and wait. The game is built on your computer.
 
+Coming from an earlier version? Unzip the new one into the same folder, replacing
+the files, then click "Generate & rebuild" once in each program you use. Your
+saves stay. On macOS use Terminal (Finder would replace the folder, saves
+included): ditto -x -k <the new zip> <your folder>
+
 No game disc, game code or retail BIOS is included. OpenBIOS is bundled.
 Your memory cards are inside this folder, in saves or in build-release/saves.
 Both programs share them.

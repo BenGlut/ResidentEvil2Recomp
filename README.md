@@ -159,6 +159,14 @@ sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev
 
 To add the other disc later, open the other program in the same folder and do the same with its `.cue` file.
 
+**Coming from an earlier version?** Unzip the new one **into the same folder**, replacing the files, then open each program you use and
+click **Generate & rebuild** once in each. Your saves and settings stay. On macOS, do it in Terminal, because Finder would replace the
+whole folder, saves included (adjust the two paths):
+
+```bash
+ditto -x -k ~/Downloads/ResidentEvil2Recomp-*-macos-arm64.zip ~/Documents/ResidentEvil2
+```
+
 Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
 settings in the setup window. Both discs use the same cards. Keep a copy of them before you change version.
 
