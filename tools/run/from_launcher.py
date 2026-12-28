@@ -24,7 +24,7 @@ log = open(f'{W}/logs/from-launcher-{label}.log', 'w')
 game = subprocess.Popen(command, cwd=kit, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 failed = 0
 try:
-    limit = time.time() + 120
+    limit = time.time() + float(os.environ.get('PLAY_LIMIT', 120))     # longer when PLAY first makes the HD pack
     while not listening():
         if game.poll() is not None or time.time() > limit: sys.exit(f'FAILED: no game after PLAY (exit {game.poll()})')
         time.sleep(1)
