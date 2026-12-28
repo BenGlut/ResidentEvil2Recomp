@@ -5,11 +5,11 @@ Resident Evil 2 for the PlayStation, the French version (SLES-00973 and SLES-109
 New since 0.1.0:
 
 - **Coming from 0.1.0:** unzip into the same folder, replacing the files, open each program you use and click **Generate & rebuild**.
-  The program now asks for it by itself. Your saves stay. On macOS unzip in Terminal (see the README): Finder would replace the folder,
-  saves included.
+  The program now asks for it by itself. Your saves and settings stay. On macOS unzip in Terminal (see the README).
 - macOS: a short sound gap could happen the first time the game met new code. The new code file is now checked by macOS before the game
-  can reach it.
-- Newer engine: the setup also works with a Python that has no certificates, and after the game folder was moved or copied.
+  can reach it. Our tests did not show a gap that this removes.
+- Newer engine: the setup also works with a Python that has no certificates, and after the game folder was moved or copied (both not
+  tested on this game).
 
 The kit:
 
@@ -18,11 +18,18 @@ The kit:
 - No BIOS file to find: the free OpenBIOS is built in.
 - Keyboard or controller.
 
-Tested on macOS (Apple Silicon), by scripts only, no person has played it yet:
+Tested on macOS 27.3.1 (Apple Silicon M4 and M6), by scripts only, no person has played it yet:
 
-- TO CHECK: the kit unzipped over the public 0.1.0, both programs built again, PLAY from the launcher, card save and save state of 0.1.0.
-- TO CHECK: five minutes of the updated program, speed and sound.
-- TO CHECK: thirty minutes with this engine on an M1.
-- With the 0.1.0 program: Leon from a new game in Easy mode to the first typewriter, buttons only; Claire's first street.
+- The kit unzipped over the public 0.1.0: both programs asked to be built again, and were. PLAY from the launcher, then a game saved on
+  the memory card with 0.1.0 and a save state made with 0.1.0 both loaded. Cards and states unchanged; in the settings, only the remembered
+  disc path moved to disc 2, built last. The two commands of **Generate & rebuild** were run from the command line.
+- Thirty minutes of random play with the 0.2.0 kit: 49.75 of the game's 50 steps a second (slowest half minute 49.71), no sound gap,
+  on a stand-in sound device that takes the sound at its normal speed.
+- Claire: a new game to the first street.
 
-The Windows kit starts in an automated test; the Linux kit is built only. Neither was played.
+Also: on a MacBook Pro M1 that was short of memory during other work, thirty minutes with a build of the same code had 11 short sound
+gaps, and one half minute at 47 steps a second.
+
+With the 0.1.0 program only: Leon from a new game in Easy mode to the first typewriter, buttons only, room by room.
+
+The Windows and Linux kits are built automatically and were not played.
