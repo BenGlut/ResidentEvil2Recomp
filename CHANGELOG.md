@@ -4,6 +4,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 ## 0.2.0 - not released
 
+- Unzipping a new version over an older folder now asks to build again, for both programs. Your saves and settings stay.
 - Newer engine: the setup also works with a Python that has no certificates, and after the game folder was moved or copied.
   OpenBIOS no longer cuts wrapped messages in games that use two of its text routines.
 - macOS: a short sound gap could happen the first time the game met new code, while macOS checked the file just made. The file
