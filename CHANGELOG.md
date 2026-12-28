@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.2.0 - not released
+## 0.2.0 (2026-12-28)
 
 - Unzipping a new version over an older folder now asks to build again, for both programs. Your saves and settings stay.
 - Newer engine: the setup also works with a Python that has no certificates, and after the game folder was moved or copied.
