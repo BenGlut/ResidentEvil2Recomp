@@ -3,7 +3,9 @@
 # player does it, on one Mac (rule C78): the old version set up and played once from its launcher; a memory card and a save state made by
 # that version put where the game keeps them; the new zip over it; what each setup program then says (and a picture of its window);
 # "Generate & rebuild" for both discs; saves and settings untouched; PLAY from the launcher, the card save loaded from the game's menu,
-# the old state loaded; five minutes on the real sound device at volume 0. "-" stops after the old version (a trial of this script).
+# the old state loaded; five minutes of speed and sound. "-" stops after the old version (a trial of this script).
+# Sound: the stand-in device, which takes it at the normal speed (rule C46: over SSH a mini's real device may take nothing); SOUND=real
+# for the computer's own device at volume 0.
 # Install the old kit AFTER the new one was made: that is when the build tool would keep the old objects (codegen_setup.c,
 # compile_all_again). The two commands of "Generate & rebuild" are run from the command line; the setup window is not clicked.
 # The card and the state are read from logs/states-010/ (card1.mcd, state_*, saved-1.txt: "room x z"), made by the old version.
@@ -36,7 +38,8 @@ says() { # <label>: what each setup program says when the player opens it (nothi
   done
 }
 # what the player keeps: every memory card, save state and settings file of the folder, with its content
-kept() { (cd "$K" && find saves build-release/saves settings.toml build-release/settings.toml build-release/mods/state.toml -type f -print0 2>/dev/null | sort -z | xargs -0 md5 -r); }
+kept() { (cd "$K" && for p in saves build-release/saves settings.toml build-release/settings.toml build-release/mods/state.toml; do
+  if [ -e "$p" ]; then find "$p" -type f -print0; fi; done | sort -z | xargs -0 md5 -r); }
 
 mkdir "$K"; ditto -x -k "$OLD" "$K"
 echo "== old version $(cat "$K/VERSION"), set up now"; setup 1 old; setup 2 old
@@ -60,6 +63,6 @@ echo "== PLAY from the launcher, updated: the card save from the menu, then the 
 python3 tools/run/from_launcher.py "$K" updated - load.py old_state.py,11,200 || echo "FAILED: play after the update"
 cp logs/shots/*.png logs/gate-shots/ 2>/dev/null || true
 echo "== five minutes, speed and sound, updated program"
-SOAK_MINUTES=5 PLAYER_VIDEO=1 SOUND=real DIR="$K/build-release" bash tools/run/route.sh soak.py 1 > logs/kitupdate-soak.log 2>&1; echo "soak rc $?"
+SOAK_MINUTES=5 PLAYER_VIDEO=1 DIR="$K/build-release" bash tools/run/route.sh soak.py 1 > logs/kitupdate-soak.log 2>&1; echo "soak rc $?"
 grep -E "VBlanks|sound event|^FAILED|sound output|unknown dispatches|TIME LIMIT" logs/kitupdate-soak.log | cut -c1-300 || true
 echo "KIT UPDATE done"
