@@ -91,11 +91,12 @@
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Memory** | The game takes up to 0.23 GB while you play (Mac mini M4, thirty minutes) |
 | <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | The music of the police hall is as loud as a second model of the console's sound chip plays the same notes (0.1 dB apart). Thirty minutes with 0.2.0 on a Mac mini M4 (stand-in sound device): no gap. On a MacBook Pro M1 that was short of memory during other work: 11 short gaps in thirty minutes. Nobody has listened to it yet |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A game saved at a typewriter, then loaded after restarting. A game saved with 0.1.0 loads in 0.2.0 |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD rooms** | Off unless you turn on **HD Textures (from your disc)** in the launcher: the backdrops, the things you walk behind, the fire and smoke 4 times larger, made from your own disc (about 700 MB and half an hour on a Mac mini M6 for one disc; OpenGL). Characters are unchanged. Small lettering on a few signs reads less well than the original |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | French only: it is the French version of the discs |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is an **early version**. Only scripts have played it, on macOS (Apple Silicon); no person has played it yet, and a real controller
-is not tested. The backgrounds are the console's own pictures: no HD pack and no wide screen yet. Tell us how far you get:
+is not tested. The HD rooms are off until you turn them on (see below); no wide screen yet. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/ResidentEvil2Recomp/issues) with your system and the place in the game.
 
 ## Play in four steps

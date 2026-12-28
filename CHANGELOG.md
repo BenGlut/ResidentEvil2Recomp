@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.0 (2026-12-28)
+
+- New, off unless you turn it on: **HD Textures (from your disc)**. The rooms (backdrops, the things you walk behind, fire and
+  smoke) 4 times larger, made on your computer from your own disc. Characters are unchanged. About 700 MB for each disc.
+
 ## 0.2.0 (2026-12-28)
 
 - Unzipping a new version over an older folder now asks to build again, for both programs. Your saves and settings stay.

@@ -37,13 +37,13 @@ windows = "built"
 linux = "built"
 
 [hd]
-method = "none"
-switch = ""
-command = ""
-ai_pass = false
-time = ""
-size = ""
-needs = []
+method = "switch"
+switch = "HD Textures (from your disc)"
+command = "python3 tools/assets/re2_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-00973-dualpass --ai"
+ai_pass = true
+time = "about half an hour for one disc on a Mac mini M6"
+size = "about 700 MB for each disc"
+needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass"]
 
 [[adds]]
 id = "computer"
@@ -84,4 +84,4 @@ text = "No person has played it yet: only test scripts."
 text = "Short gaps in the sound can happen, above all when the computer is short of memory."
 
 [[known_issues]]
-text = "The backgrounds are the console's own pictures: no HD pack and no wide screen."
+text = "The HD rooms are off until turned on; characters are unchanged, and small lettering on a few signs reads less well. No wide screen."
