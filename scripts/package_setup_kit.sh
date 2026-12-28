@@ -58,7 +58,7 @@ for f in CMakeLists.txt game.toml "${EXE2}.game.toml" game_options.toml VERSION 
   args+=(--project-file "$f")
 done
 args+=(--project-dir seeds)
-for d in aot tools/assets; do if [[ -d "$d" ]]; then args+=(--project-dir "$d"); fi; done
+for d in aot mods/plugins tools/assets tools/study; do if [[ -d "$d" ]]; then args+=(--project-dir "$d"); fi; done
 RE2_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
   --build-dir build-ci --artifact "${ARTIFACT}" \
   --zip-prefix ResidentEvil2Recomp --exe-name "${EXE}" \
@@ -85,17 +85,3 @@ if (( ${#present[@]} )); then
   echo "removed from the kit: ${present[*]}"
 fi
 
-# Resident Evil 2 has no HD pack yet (its rooms are pictures copied to the screen, which a texture pack cannot replace), so the launcher does
-# not show the framework's "HD Texture Packs" switch. The package stays in the kit, its feature hidden: removing it left the plugin the program
-# registers without a manifest, which fails the framework's mod audit. Both copies change, the staged one and the source the player's own
-# rebuild stages again. Same way as the Myst project.
-ZIP_ABS="$(pwd)/${ZIP}"
-HD_DIR="$(mktemp -d)"
-for f in mods/bundled/psx.enhancement.hd-textures/1.0.0/manifest.toml \
-         psxrecomp/mods/builtin/packages/psx.enhancement.hd-textures/1.0.0/manifest.toml; do
-  mkdir -p "${HD_DIR}/$(dirname "$f")"
-  unzip -p "${ZIP}" "$f" | awk '{ print } /^default_enabled = false\r?$/ { print "hidden = true" }' > "${HD_DIR}/$f"
-  [[ "$(grep -c '^hidden = true' "${HD_DIR}/$f")" == 1 ]] || { echo "could not hide the HD switch in $f" >&2; exit 1; }
-  (cd "${HD_DIR}" && zip -q "${ZIP_ABS}" "$f")
-done
-rm -rf "${HD_DIR}"

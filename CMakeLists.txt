@@ -28,7 +28,10 @@ endif()
 # A player may own one disc, and always builds one program at a time: that build asks for the game's C (PSXRECOMP_REQUIRE_GAME_C), so a program
 # whose disc was not read yet is left out of it. With no C at all, both stay, and the framework's own error says what is missing.
 file(GLOB _re2_read "${CMAKE_CURRENT_SOURCE_DIR}/generated/*_dispatch.c" "${CMAKE_CURRENT_SOURCE_DIR}/generated-disc2/*_dispatch.c")
-function(re2_program target exe title config out boot recipe setup)
+# HD textures made from the player's disc (resident-evil-2.hd-textures): it runs tools/assets/re2_hdpack.py with the Python that builds the game.
+find_package(Python3 COMPONENTS Interpreter)
+
+function(re2_program target exe title config out boot recipe setup serial)
     if(PSXRECOMP_REQUIRE_GAME_C AND _re2_read AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${out}/${boot}_dispatch.c")
         message(STATUS "Resident Evil 2: ${exe} is left out, its disc was not read yet")
         return()
@@ -53,6 +56,9 @@ function(re2_program target exe title config out boot recipe setup)
         GEN_FULL_GLOB "${out}/${boot}_full_*.c"
         CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${setup}"
     )
+    target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/re2_hd_textures.cpp")
+    target_compile_definitions(${target} PRIVATE "RE2_PACK=\"${serial}-dualpass\"" "RE2_PYTHON=\"${Python3_EXECUTABLE}\""
+        "RE2_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
     foreach(_cfg ${config} game_options.toml)
         add_custom_command(TARGET ${target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -62,6 +68,6 @@ function(re2_program target exe title config out boot recipe setup)
 endfunction()
 
 re2_program(psx-runtime Resident_Evil_2_Leon "Resident Evil 2 - Leon"
-    game.toml generated SLES_009.73 aot/overlays.json codegen_setup.c)
+    game.toml generated SLES_009.73 aot/overlays.json codegen_setup.c SLES-00973)
 re2_program(psx-runtime-claire Resident_Evil_2_Claire "Resident Evil 2 - Claire"
-    Resident_Evil_2_Claire.game.toml generated-disc2 SLES_109.73 aot/overlays-disc2.json codegen_setup_claire.c)
+    Resident_Evil_2_Claire.game.toml generated-disc2 SLES_109.73 aot/overlays-disc2.json codegen_setup_claire.c SLES-10973)

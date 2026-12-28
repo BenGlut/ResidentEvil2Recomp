@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""hd_room.py: the first street with Leon, photographed at 4x with three looks of its backdrop: the console's, pass 1 alone, both passes;
-then what the same 200 frames take, flat out, with and without the pack. Needs the pack folders work/hd-room and work/hd-room-p1 (re2_hdpack.py) and
+"""hd_room.py: the first street with Leon, photographed at 4x with and without the HD pack; which of the pack's names the game really
+loads; then what the same 200 frames take with and without the pack. Needs the pack folder work/hd-room (re2_hdpack.py) and
 build-release/mods/state.toml with HD Texture Packs on. Pictures of the game: logs/ only.
 Start: PLAYER_VIDEO=1 tools/heavy_lock.sh re2-hdroom-route env DIR=build-release tools/run/route.sh hd_room.py 1"""
-import os, runpy, shutil, sys, time
+import os, runpy, shutil, struct, sys, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from steps import W, OUT, call, frames, say
 
@@ -25,6 +25,24 @@ def state(op):
         if time.time() > end: sys.exit(f'FAILED: state {op} never happened')
         time.sleep(0.05)
 
+def peek(x, y, n):
+    """n words of video memory from (x, y)"""
+    out = b''
+    for at in range(0, n, 128):
+        h = ask('vram_peek', x=x + at, y=y, w=min(128, n - at), h=1)['hex']
+        out += struct.pack('<%dH' % (len(h) // 4), *[int(h[i:i + 4], 16) for i in range(0, len(h), 4)])
+    return out
+
+def loaded():
+    """the pictures and palettes the game has in video memory, against the pack's names"""
+    names = os.listdir(f'{PACK}/re2-texture-replacements')
+    for x, y in ((0, 240), (0, 0), (320, 256), (960, 0), (896, 0), (896, 168), (960, 216), (832, 0)):
+        for u in ask('hd_uploads', x=x, y=y).get('uploads', [])[:3]:
+            print(f"UPLOAD {x},{y}: {u['hash']} {u['w']}x{u['h']} rect {u['rect']} in pack {u['in_pack']}: {[n for n in names if n.startswith(u['hash'])]}", flush=True)
+    for x, y, n in ((0, 480, 256), (288, 480, 16), (272, 482, 16), (0, 483, 16), (272, 484, 16), (288, 484, 16)):
+        crc = '%08x' % zlib.crc32(peek(x, y, n))
+        print(f"PALETTE {x},{y}: {crc} in pack: {sum(crc in name for name in names)}", flush=True)
+
 def look(name, pack):
     """the same moment every time: the pack is set, the state loaded, the same frames played"""
     if pack: use(pack); ask('hd_textures', replacements=1)
@@ -37,9 +55,11 @@ info = call('hd_textures'); print('HD', {k: info.get(k) for k in ('root', 'activ
 r = call('pause')
 if not r.get('ok'): sys.exit(f'FAILED: no pause (PSX_X_DEBUG_PAUSE=1 is missing): {r}')
 state('save')
-for name, pack in (('both', 'hd-room'), ('pass1', 'hd-room-p1'), ('native', None)):
-    look(name, pack); r = ask('screenshot_hires', path=f'{OUT}/hd-{name}.png'); ask('step', frames=2, wait=True); time.sleep(2); say(name, r.get('width'), r.get('height'))
-    print('HD', name, call('hd_textures').get('displayed_pictures'), flush=True)
+for name, pack in (('both', 'hd-room'), ('native', None)):
+    look(name, pack)
+    if pack: loaded()
+    r = ask('screenshot_hires', path=f'{OUT}/hd-{name}.png'); ask('step', frames=2, wait=True); time.sleep(2); say(name, r.get('width'), r.get('height'))
+    d = call('hd_textures'); print('HD', name, {k: d.get(k) for k in ('displayed_pictures', 'applied_draws', 'matched_draws', 'draw_queries', 'replacement_count')}, flush=True)
 # The cost: the very same 200 frames of the game, as fast as the computer can (PSX_FAST_FORWARD_SPEED), with and without the pack.
 ask('turbo', enabled=1)
 for _ in range(3):
