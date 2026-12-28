@@ -5,7 +5,7 @@ Contains no game data; what it writes does.
 
 A foreground piece (pole, sign, car) is a copy of a part of its backdrop, so its HD picture is cut out of the HD backdrop, with the
 piece's own shape: no second upscaling, no joint. Every backdrop and piece is a PNG of COLOURS colours."""
-import array, collections, functools, os, struct, sys, zlib
+import array, collections, functools, shutil, os, struct, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'study')]
 import dualpass as d
@@ -14,6 +14,7 @@ import re2_bss, re2_masks
 from psxfile import Disc
 
 W, H = re2_bss.W, re2_bss.H
+PART = int(os.environ.get('RE2_HD_PART', 80))        # backdrops enlarged at a time
 WORD = list(range(32769))    # one number object for each colour: a disc's backdrops are 100 million dots
 COLOURS = 128                # colours of a backdrop's picture: about 500 MB a disc, against 800 with 256
 FAR = 4.0                    # mean distance, in levels of 31, above which a piece is not a copy of its backdrop
@@ -106,6 +107,7 @@ def write(path, w, h, palette, dots):
 
 
 def read(source, only, say):
+    """what the disc holds -> (backdrops, pieces, effect drawings); made() turns a part of it into the pictures to enlarge"""
     disc = Disc(source)
     files = {path: (lba, size) for path, lba, size, kind in disc.files()}
     wanted = only and only.upper().split(',')
@@ -143,6 +145,12 @@ def read(source, only, say):
                     if not copied(px, piece, rect): other += 1
                     elif entry[0] == key or copied(backdrops[entry[0]], piece, rect): entry[2].add(rect)
                     else: other += 1
+    if other: print('%d places of pieces are not a copy of their backdrop: the disc\'s own dots are kept there' % other, file=sys.stderr)
+    return backdrops, pieces, drawings
+
+
+def made(keys, backdrops, pieces, drawings):
+    """-> (arts, sheets) as dualpass wants them, for these backdrops and these effect drawings"""
     arts, sheets = [], {}
     for (crc, colours), (data, w, h, mode) in drawings.items():
         dots = data if mode else bytes(v for b in data for v in (b & 15, b >> 4))
@@ -150,14 +158,46 @@ def read(source, only, say):
         width = w * (2 if mode else 4)
         sheet['put'][mode, colours] = {(0, 0, width, h): len(arts)}
         arts.append(d.Art(width, h, dots, colours))
-    for key, px in backdrops.items():
+    for key in keys:
+        px = backdrops[key]
         put = {(2, None): d.direct(W, H, [WORD[v or 0x8000] for v in px], arts)}
         mine = [(name, piece, sorted(rects)) for name, (back, piece, rects) in pieces.items() if back == key and rects]
-        finish = functools.partial(cut_pieces, mine)
         words = px.tobytes()                                        # as the game asks them of the chip: bit 15 clear
-        sheets[zlib.crc32(words)] = dict(w=W, h=H, data=words, put=put, finish=finish)
-    if other: print('%d places of pieces are not a copy of their backdrop: the disc\'s own dots are kept there' % other, file=sys.stderr)
+        sheets[zlib.crc32(words)] = dict(w=W, h=H, data=words, put=put, finish=functools.partial(cut_pieces, mine))
     return arts, sheets
+
+
+class Step(d.Report):
+    """the shared tool's progress, one part of the disc after the other"""
+    share, which = (0, 1), None
+    def __call__(self, part, text, first=False):
+        low, high = self.share
+        d.Report.__call__(self, low + part * (high - low), '%s (part %d of %d)' % (text, *self.which) if self.which else text, first)
+
+
+def in_parts(build):
+    """dualpass.build for PART backdrops at a time: a whole disc at once held every enlarged picture in memory (13 GB)"""
+    def parts(tool, a, say, tmp, pool):
+        say.__class__ = Step
+        try: backdrops, pieces, drawings = read(a.source, a.only, say)
+        except (OSError, ValueError, struct.error) as e: sys.exit(str(e))
+        keys, new, done = list(backdrops), os.path.join(tmp, 'new'), os.path.join(tmp, 'done'); os.makedirs(done)
+        cut = [keys[i:i + PART] for i in range(0, len(keys), PART)]
+        passes, notes, again = 2 if a.ai else 1, [], False
+        for k, part in enumerate(cut):
+            say.share, say.which = (.1 + .87 * k / len(cut), .1 + .87 * (k + 1) / len(cut)), (k + 1, len(cut))
+            tool.read = lambda *_: made(part, backdrops, pieces, drawings if k == 0 else {})
+            got, why, later = build(tool, a, say, tmp, pool)
+            if not got: return 0, why, later
+            for f in os.listdir(new): os.replace(os.path.join(new, f), os.path.join(done, f))
+            for f in ('new', 'src', 'ask-0', 'ask-1'): shutil.rmtree(os.path.join(tmp, f), ignore_errors=True)
+            if why and why not in notes: notes.append(why)
+            if got < passes: passes, again = got, later
+            if got == 1: a.ai = None                        # a card that failed is not asked again
+        say.share, say.which = (0, 1), None
+        os.rename(done, new)
+        return passes, ' '.join(notes) or None, again
+    return parts
 
 
 def path_player(files):
@@ -174,6 +214,7 @@ def at_once():
 
 
 if __name__ == '__main__':
-    d.run(d.Tool('Resident Evil 2', 're2_hdpack.py', 3, 're2-texture-replacements', read, __doc__,
+    d.build = in_parts(d.build)
+    d.run(d.Tool('Resident Evil 2', 're2_hdpack.py', 3, 're2-texture-replacements', None, __doc__,
                  only=('--only', 'rooms to make, for a test: ROOM100,ROOM101')))
     at_once()
