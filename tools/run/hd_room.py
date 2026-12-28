@@ -39,9 +39,15 @@ def loaded():
     for x, y in ((0, 240), (0, 0), (320, 256), (960, 0), (896, 0), (896, 168), (960, 216), (832, 0)):
         for u in ask('hd_uploads', x=x, y=y).get('uploads', [])[:3]:
             print(f"UPLOAD {x},{y}: {u['hash']} {u['w']}x{u['h']} rect {u['rect']} in pack {u['in_pack']}: {[n for n in names if n.startswith(u['hash'])]}", flush=True)
-    for x, y, n in ((0, 480, 256), (288, 480, 16), (272, 482, 16), (0, 483, 16), (272, 484, 16), (288, 484, 16)):
-        crc = '%08x' % zlib.crc32(peek(x, y, n))
-        print(f"PALETTE {x},{y}: {crc} in pack: {sum(crc in name for name in names)}", flush=True)
+    wanted = {n[9:17] for n in names if not n.endswith('-00000000.png')}
+    at = {}
+    for y in range(480, 512):
+        row = peek(0, y, 1024)
+        if '%08x' % zlib.crc32(row[:512]) in wanted: at.setdefault('%08x' % zlib.crc32(row[:512]), []).append((0, y))
+        for x in range(0, 1024, 16):
+            crc = '%08x' % zlib.crc32(row[x * 2:x * 2 + 32])
+            if crc in wanted: at.setdefault(crc, []).append((x, y))
+    for crc in sorted(wanted): print(f"PALETTE {crc}: at {at.get(crc, [])[:4]}", flush=True)
 
 def look(name, pack):
     """the same moment every time: the pack is set, the state loaded, the same frames played"""

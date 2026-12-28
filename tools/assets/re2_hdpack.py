@@ -5,7 +5,7 @@ Contains no game data; what it writes does.
 
 A foreground piece (pole, sign, car) is a copy of a part of its backdrop, so its HD picture is cut out of the HD backdrop, with the
 piece's own shape: no second upscaling, no joint. Every backdrop and piece is a PNG of COLOURS colours."""
-import collections, functools, os, struct, sys, zlib
+import array, collections, functools, os, struct, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'study')]
 import dualpass as d
@@ -14,7 +14,7 @@ import re2_bss, re2_masks
 from psxfile import Disc
 
 W, H = re2_bss.W, re2_bss.H
-BIT15 = (0, 0x8000)          # which of the two the game asks of the chip is not known yet
+WORD = list(range(32769))    # one number object for each colour: a disc's backdrops are 100 million dots
 COLOURS = 128                # colours of a backdrop's picture: about 500 MB a disc, against 800 with 256
 FAR = 4.0                    # mean distance, in levels of 31, above which a piece is not a copy of its backdrop
 
@@ -131,7 +131,7 @@ def read(source, only, say):
             if key not in backdrops:
                 px = re2_bss.decode(slot)
                 if px is None: continue
-                backdrops[key] = px
+                backdrops[key] = array.array('H', px)     # 150 kB a picture instead of 3 MB
             px = backdrops[key]
             piece = re2_masks.picture(slot)
             if not piece: continue
@@ -151,12 +151,11 @@ def read(source, only, say):
         sheet['put'][mode, colours] = {(0, 0, width, h): len(arts)}
         arts.append(d.Art(width, h, dots, colours))
     for key, px in backdrops.items():
-        put = {(2, None): d.direct(W, H, [v or 0x8000 for v in px], arts)}
+        put = {(2, None): d.direct(W, H, [WORD[v or 0x8000] for v in px], arts)}
         mine = [(name, piece, sorted(rects)) for name, (back, piece, rects) in pieces.items() if back == key and rects]
         finish = functools.partial(cut_pieces, mine)
-        for bit15 in BIT15:
-            words = struct.pack('<%dH' % len(px), *[v | bit15 for v in px])
-            sheets[zlib.crc32(words)] = dict(w=W, h=H, data=words, put=put, finish=finish)
+        words = px.tobytes()                                        # as the game asks them of the chip: bit 15 clear
+        sheets[zlib.crc32(words)] = dict(w=W, h=H, data=words, put=put, finish=finish)
     if other: print('%d places of pieces are not a copy of their backdrop: the disc\'s own dots are kept there' % other, file=sys.stderr)
     return arts, sheets
 
