@@ -2,6 +2,14 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.2 (2026-12-29)
+
+- Corrected: with **HD Textures** on, small coloured things could lose their colour (a blue mailbox turned grey). Each HD
+  backdrop now has up to 255 colours, chosen so that small coloured things count; the few that would still lose one (24 of
+  the 1261 of disc 1) keep all their colours.
+- The HD pack is made again, once, at the next PLAY: 35 minutes and about 770 MB for disc 1 on a Mac mini M6.
+- Newer engine.
+
 ## 0.3.1 (2026-12-29)
 
 - Corrected: with **HD Textures** on, 0.3.0 made characters and fire blink, every other picture showing the room without them

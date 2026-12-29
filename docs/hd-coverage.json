@@ -1,16 +1,36 @@
 {
- "version": "0.3.1",
- "where": "counted on 0.3.0, not again since (the pack tool and its pictures are the same in 0.3.1): the macOS kit of 0.3.0 unzipped over 0.2.0 on a Mac mini M6 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by PLAY from the launcher with the tool version 3, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-28. The walk went through rooms 100, 101, 102, 118, 119, 11A and 11B; the script's player died in 11B before the typewriter; the game's memory was 524 MB at most (read every 5 s). Disc 2 (SLES-10973): Claire's pack made by PLAY from the launcher (2345 pictures, both passes) and counted in her first street.",
+ "version": "0.3.2",
+ "where": "build of the 0.3.2 sources with sound recording (not the kit) on a Mac mini M6 (SKYNET, macOS 27.3.1), engine kit-common-next-4 (c0a9650d), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by the pack tool version 4 from the command line, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-29. The walk went through rooms 100, 101, 102, 118, 119, 11A, 11B, 103 and 200; the script loaded its own states 10 times after failed tries. The walk of 0.3.0 ended earlier (its player died in 11B), so the two walks are not the same length. Disc 2 was not counted again (6.7 % of the draws of its first street with 0.3.0).",
  "counter": "applied_draws",
  "scenes": {
-  "title menu": [0, 1780],
-  "choice of the difficulty": [0, 2912],
-  "first street": [3780, 53421],
-  "status screen": [0, 12060],
-  "first street after the status screen": [3780, 57126],
-  "first street running": [6300, 109525],
-  "walk from the first street to room 11B": [765097, 17116496],
-  "first street (Claire, disc 2)": [3780, 56092]
+  "title menu": [
+   0,
+   1800
+  ],
+  "choice of the difficulty": [
+   0,
+   2880
+  ],
+  "first street": [
+   3780,
+   53271
+  ],
+  "status screen": [
+   0,
+   12060
+  ],
+  "first street after the status screen": [
+   3780,
+   56833
+  ],
+  "first street running": [
+   6216,
+   107890
+  ],
+  "walk from the first street to the police hall (room 200)": [
+   1612827,
+   18799285
+  ]
  },
  "files": {
   "looked_at": 637,
@@ -26,9 +46,9 @@
   "with_pictures counts files with a TIM header or a backdrop; .PIX and .CPT files, which may hold more, were not decoded"
  ],
  "passes": {
-  "both": 4708,
+  "both": 2363,
   "first_only": 0,
-  "original": 120,
+  "original": 60,
   "why": ""
  }
 }

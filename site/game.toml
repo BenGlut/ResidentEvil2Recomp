@@ -41,8 +41,8 @@ method = "switch"
 switch = "HD Textures (from your disc)"
 command = "python3 tools/assets/re2_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-00973-dualpass --ai"
 ai_pass = true
-time = "about half an hour for one disc on a Mac mini M6"
-size = "about 700 MB for each disc"
+time = "about 35 minutes for one disc on a Mac mini M6"
+size = "about 770 MB for each disc"
 needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass", "about 7 GB of memory while the pack is made (measured on a 12-core Mac mini M6)"]
 
 [[adds]]
@@ -55,7 +55,7 @@ text = "One kit for both discs, and the free OpenBIOS is in it: no BIOS file to 
 
 [[status]]
 area = "Pictures"
-state = "The characters are drawn again at 4x. With HD Textures on (off unless turned on), the rooms are 4 times larger too: backdrops, the things you walk behind, fire and smoke. In 0.3.0 turning them on made characters and fire blink; corrected in 0.3.1 (seen on macOS). Menus, item pictures and films are the console's own. Counted in the running game on a Mac mini M6"
+state = "The characters are drawn again at 4x. With HD Textures on (off unless turned on), the rooms are 4 times larger too: backdrops, the things you walk behind, fire and smoke. In 0.3.0 turning them on made characters and fire blink; corrected in 0.3.1 (seen on macOS). Up to 0.3.1 small coloured things could lose their colour; corrected in 0.3.2 (seen on macOS). Menus, item pictures and films are the console's own. Counted in the running game on a Mac mini M6"
 
 [[status]]
 area = "Leon, from a new game to the first typewriter"
@@ -88,4 +88,4 @@ text = "No person has played it yet: only test scripts."
 text = "Short gaps in the sound can happen, above all when the computer is short of memory."
 
 [[known_issues]]
-text = "The HD rooms are off until turned on; characters are unchanged, and small lettering on a few signs reads less well, and small coloured objects can lose their colour (a blue mailbox turns grey): corrected in the next version. No wide screen."
+text = "The HD rooms are off until turned on; characters are unchanged, and small lettering on a few signs reads less well, and their colours are a little duller than the original. No wide screen."
