@@ -66,8 +66,8 @@ area = "Speed"
 state = "Full speed (49.7 of the game's 50 steps a second) in each of the nine rooms of that way, at 4x, on a Mac mini M4"
 
 [[status]]
-area = "Thirty minutes without a stop"
-state = "Random buttons from new games, with 0.2.0 on a Mac mini M4: full speed throughout, no sound gap (stand-in sound device). On a MacBook Pro M1 short of memory during other work: 11 short gaps"
+area = "A long run without a stop"
+state = "Random buttons from new games on a Mac mini M4 (stand-in sound device). Twenty minutes with 0.3.0 and HD Textures on: full speed, no sound gap; an earlier thirty-minute run of the same kit had one short gap, cause not found. Thirty minutes with 0.2.0: full speed, no sound gap. On a MacBook Pro M1 short of memory during other work: 11 short gaps"
 
 [[status]]
 area = "Claire"
