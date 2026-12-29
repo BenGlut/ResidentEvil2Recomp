@@ -55,7 +55,7 @@ text = "One kit for both discs, and the free OpenBIOS is in it: no BIOS file to 
 
 [[status]]
 area = "Pictures"
-state = "The characters are drawn again at 4x. The backdrops are still the console's own pictures, 320 dots wide, so they look coarse behind them: HD backdrops are the work of the next version"
+state = "The characters are drawn again at 4x. With HD Textures on (off unless turned on), the rooms are 4 times larger too: backdrops, the things you walk behind, fire and smoke. Menus, item pictures and films are the console's own. Counted in the running game on a Mac mini M6"
 
 [[status]]
 area = "Leon, from a new game to the first typewriter"
