@@ -4,19 +4,22 @@ Resident Evil 2, made from the player's own disc. So far the rooms: backdrops, t
 Contains no game data; what it writes does.
 
 A foreground piece (pole, sign, car) is a copy of a part of its backdrop, so its HD picture is cut out of the HD backdrop, with the
-piece's own shape: no second upscaling, no joint. Every backdrop and piece is a PNG of COLOURS colours."""
-import array, collections, functools, shutil, os, struct, sys, zlib
+piece's own shape: no second upscaling, no joint. A backdrop and its pieces are PNGs of COLOURS colours, or of all their colours when
+so few would turn a small coloured object grey."""
+import array, bisect, collections, functools, math, shutil, os, struct, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'study')]
 import dualpass as d
 import shrink
 import re2_bss, re2_masks
+from colours_kept import chroma
 from psxfile import Disc
 
 W, H = re2_bss.W, re2_bss.H
 PART = int(os.environ.get('RE2_HD_PART', 80))        # backdrops enlarged at a time
 WORD = list(range(32769))    # one number object for each colour: a disc's backdrops are 100 million dots
-COLOURS = 128                # colours of a backdrop's picture: about 500 MB a disc, against 800 with 256
+COLOURS = 255                # colours of a backdrop's picture; one entry more is left for "not drawn" in its pieces
+LOST = 5.0                   # see lost(): above it the COLOURS colours are not enough and the picture keeps all of its own
 FAR = 4.0                    # mean distance, in levels of 31, above which a piece is not a copy of its backdrop
 
 
@@ -36,47 +39,156 @@ def copied(px, piece, rect):
     return not n or total / n <= FAR
 
 
-def cut_pieces(pieces, path):
-    """the backdrop picture at path is finished: make it 256 colours, and cut its pieces out of it"""
+def cut_pieces(pieces, words, path):
+    """the backdrop picture at path is finished: reduce it to COLOURS colours if the disc's dots (words) keep theirs that way, and cut its
+    pieces out of it"""
     bw, bh, channels, data = d.read_png(path)
     if channels == 3: data = b''.join(data[i:i + 3] + b'\xff' for i in range(0, len(data), 3))
-    palette, dots = fewer(data)
-    drawn = [(i, c) for i, c in enumerate(palette) if c >> 24]
-    write(path, bw, bh, palette, dots)
-    empty, palette = len(palette), palette + [0]                   # the pieces' pictures: the same colours, and "not drawn"
+    palette, dots = reduced(data)
+    if lost(palette, dots, bw, words) <= LOST:
+        write(path, bw, bh, palette, dots)
+        drawn = [(i, c) for i, c in enumerate(palette) if c >> 24]
+        empty, palette = bytes((len(palette),)), palette + [0]     # the pieces' pictures: the same colours, and "not drawn"
+        size, source = 1, dots                                     # bytes a dot
+        def dot(c):                                                # one of the disc's colours, as the pieces' pictures hold it
+            r, g, b = d.c16(c)[:3]
+            return bytes((min(drawn, key=lambda e: ((e[1] & 255) - r) ** 2 + ((e[1] >> 8 & 255) - g) ** 2 + ((e[1] >> 16 & 255) - b) ** 2)[0],))
+        save = lambda p, w, h, new: write(p, w, h, palette, new)
+    else:
+        write_all(path, bw, bh, data, False)
+        size, source, empty, dot = 4, data, bytes(4), d.c16
+        save = lambda p, w, h, new: write_all(p, w, h, new, True)
     out = os.path.dirname(path)
     for name, (w, h, image, colours), rects in pieces:
-        nearest = {}
-        for c in set(colours):
-            if not c: nearest[c] = empty; continue
-            r, g, b = d.c16(c)[:3]
-            nearest[c] = min(drawn, key=lambda e: ((e[1] & 255) - r) ** 2 + ((e[1] >> 8 & 255) - g) ** 2 + ((e[1] >> 16 & 255) - b) ** 2)[0]
-        of = bytes(nearest[c] for c in colours)
-        tw = w * 2; line = tw * 4; new = bytearray(line * h * 4)
+        of = {c: dot(c) if c else empty for c in set(colours)}
+        of = [of[c] for c in colours]
+        tw = w * 2; line = tw * 4 * size; new = bytearray(line * h * 4)
         for y in range(h):                                        # where no piece is drawn: the disc's own dots
-            r = b''.join(bytes((of[i],)) * 4 for i in image[y * tw:(y + 1) * tw])
+            r = b''.join(of[i] * 4 for i in image[y * tw:(y + 1) * tw])
             for k in range(4): new[(y * 4 + k) * line:(y * 4 + k + 1) * line] = r
         for u, v, x, y, rw, rh in rects:
             for j in range(max(0, -y), min(rh, H - y, h - v)):
                 for i in range(max(0, -x), min(rw, W - x, tw - u)):
                     if not colours[image[(v + j) * tw + u + i]]: continue
                     for k in range(4):
-                        a, b = ((v + j) * 4 + k) * line + (u + i) * 4, ((y + j) * 4 + k) * bw + (x + i) * 4
-                        new[a:a + 4] = dots[b:b + 4]
-        write(os.path.join(out, name), line, h * 4, palette, bytes(new))
+                        a, b = ((v + j) * 4 + k) * line + (u + i) * 4 * size, (((y + j) * 4 + k) * bw + (x + i) * 4) * size
+                        new[a:a + 4 * size] = source[b:b + 4 * size]
+        save(os.path.join(out, name), tw * 4, h * 4, bytes(new))
 
 
-def fewer(rgba):
-    """an opaque picture -> (at most COLOURS colours as 32-bit RGBA, one byte a dot)"""
+def reduced(rgba):
+    """an opaque picture -> (at most COLOURS colours as 32-bit RGBA, one byte a dot). Colour counts twice as much as brightness, so that
+    a small coloured object on a dark backdrop gets entries of its own: the box with the largest summed error is split, then every entry
+    moves to the mean of the dots it serves. Measured with colours_kept.py"""
     view = memoryview(rgba).cast('I')
-    count = collections.Counter(view)
-    palette, where = [], {}
-    for box in shrink.cut([[c & 255, c >> 8 & 255, c >> 16 & 255, n, c] for c, n in count.items()], COLOURS):
-        total = sum(c[3] for c in box)
-        r, g, b = (int(sum(c[k] * c[3] for c in box) / total + .5) for k in range(3))
-        for c in box: where[c[4]] = len(palette)
+    cells = {}                                                    # colours 4 apart count as one
+    for c, n in collections.Counter(view).items():
+        e = cells.get(c & 0x00FCFCFC)
+        if e is None: e = cells[c & 0x00FCFCFC] = [0, 0, 0, 0, []]
+        e[0] += (c & 255) * n; e[1] += (c >> 8 & 255) * n; e[2] += (c >> 16 & 255) * n; e[3] += n; e[4].append(c)
+    cells = list(cells.values())
+    points = []                                                   # (brightness, two colour axes counted twice, dots)
+    for e in cells:
+        r, g, b = e[0] / e[3], e[1] / e[3], e[2] / e[3]
+        u, v = chroma(r, g, b)
+        points.append((0.299 * r + 0.587 * g + 0.114 * b, 2 * u, 2 * v, e[3]))
+
+    def box(of):
+        n = sum(points[j][3] for j in of)
+        mean = [sum(points[j][k] * points[j][3] for j in of) / n for k in range(3)]
+        spread = [sum(points[j][3] * (points[j][k] - mean[k]) ** 2 for j in of) for k in range(3)]
+        axis = spread.index(max(spread))
+        return (sum(spread) if len(of) > 1 else -1, axis, mean, of)
+
+    boxes = [box(range(len(points)))]
+    while len(boxes) < COLOURS:
+        i = max(range(len(boxes)), key=lambda n: boxes[n][0])
+        if boxes[i][0] <= 0: break
+        _, axis, mean, of = boxes[i]
+        low = [j for j in of if points[j][axis] <= mean[axis]]; high = [j for j in of if points[j][axis] > mean[axis]]
+        if not low or not high:
+            of = sorted(of, key=lambda j: points[j][axis]); low, high = of[:len(of) // 2], of[len(of) // 2:]
+        boxes[i] = box(low); boxes.append(box(high))
+    centres = [b[2] for b in boxes]
+    where = nearest(points, centres)
+    for _ in range(3):
+        total = [[0.0, 0.0, 0.0, 0] for _ in centres]
+        for p, at in zip(points, where):
+            t = total[at]; n = p[3]
+            t[0] += p[0] * n; t[1] += p[1] * n; t[2] += p[2] * n; t[3] += n
+        centres = [(t[0] / t[3], t[1] / t[3], t[2] / t[3]) if t[3] else c for t, c in zip(total, centres)]
+        where = nearest(points, centres)
+    sums = [[0, 0, 0, 0] for _ in centres]
+    for e, at in zip(cells, where):
+        t = sums[at]
+        for k in range(4): t[k] += e[k]
+    palette, number = [], {}                                      # an entry that serves nothing is dropped
+    for i, t in enumerate(sums):
+        if not t[3]: continue
+        number[i] = len(palette)
+        r, g, b = (int(t[k] / t[3] + .5) for k in range(3))
         palette.append(r | g << 8 | b << 16 | 255 << 24)
-    return palette, bytes(map(where.__getitem__, view))
+    index = {}
+    for e, at in zip(cells, where):
+        for c in e[4]: index[c] = number[at]
+    return palette, bytes(map(index.__getitem__, view))
+
+
+def nearest(points, centres):
+    """for each point the number of its nearest centre; the centres are walked outwards from the point's brightness, until that alone
+    is further than the best one"""
+    order = sorted(range(len(centres)), key=lambda i: centres[i][0])
+    near = [centres[i] for i in order]; levels = [c[0] for c in near]; n = len(near); found = []
+    for y, u, v, _ in points:
+        up = bisect.bisect_left(levels, y); down = up - 1; best, at = math.inf, 0
+        while down >= 0 or up < n:
+            if up < n:
+                cy, cu, cv = near[up]; far = (cy - y) * (cy - y)
+                if far >= best: up = n
+                else:
+                    far += (cu - u) * (cu - u) + (cv - v) * (cv - v)
+                    if far < best: best, at = far, up
+                    up += 1
+            if down >= 0:
+                cy, cu, cv = near[down]; far = (cy - y) * (cy - y)
+                if far >= best: down = -1
+                else:
+                    far += (cu - u) * (cu - u) + (cv - v) * (cv - v)
+                    if far < best: best, at = far, down
+                    down -= 1
+        found.append(order[at])
+    return found
+
+
+def lost(palette, dots, width, words):
+    """how far the reduced picture is from the disc's colours where it is furthest: the worst square of 8x8 of the disc's dots, its mean
+    colour without its brightness (the "worst square" of colours_kept.py)"""
+    f = width // W
+    disc = [d.c16(v or 0x8000) for v in memoryview(words).cast('H')]
+    rgb = [(c & 255, c >> 8 & 255, c >> 16 & 255) for c in palette]
+    worst = 0.0
+    for y in range(0, H, 8):
+        for x in range(0, W, 8):
+            count = collections.Counter()
+            for line in range(y * f, (y + 8) * f): count.update(dots[line * width + x * f:line * width + (x + 8) * f])
+            mine = [sum(rgb[i][k] * n for i, n in count.items()) / (64 * f * f) for k in range(3)]
+            theirs = [sum(disc[j * W + i][k] for j in range(y, y + 8) for i in range(x, x + 8)) / 64 for k in range(3)]
+            worst = max(worst, math.dist(chroma(*mine), chroma(*theirs)))
+    return worst
+
+
+def write_all(path, w, h, rgba, see_through):
+    """a PNG with all its colours (24 bits, or 32 with see_through), each line told as its difference from the one above"""
+    size = 4 if see_through else 3
+    chunk = lambda name, data: struct.pack('>I', len(data)) + name + data + struct.pack('>I', zlib.crc32(name + data))
+    lines, above = bytearray(), bytes(w * size)
+    for y in range(h):
+        line = bytearray(rgba[y * w * 4:(y + 1) * w * 4])
+        if not see_through: del line[3::4]
+        lines.append(2); lines += bytes((a - b) & 255 for a, b in zip(line, above)); above = line
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6 if see_through else 2, 0, 0, 0))
+                + chunk(b'IDAT', zlib.compress(bytes(lines), 9)) + chunk(b'IEND', b''))
 
 
 def effects(rdt):
@@ -163,7 +275,7 @@ def made(keys, backdrops, pieces, drawings):
         put = {(2, None): d.direct(W, H, [WORD[v or 0x8000] for v in px], arts)}
         mine = [(name, piece, sorted(rects)) for name, (back, piece, rects) in pieces.items() if back == key and rects]
         words = px.tobytes()                                        # as the game asks them of the chip: bit 15 clear
-        sheets[zlib.crc32(words)] = dict(w=W, h=H, data=words, put=put, finish=functools.partial(cut_pieces, mine))
+        sheets[zlib.crc32(words)] = dict(w=W, h=H, data=words, put=put, finish=functools.partial(cut_pieces, mine, words))
     return arts, sheets
 
 
@@ -215,6 +327,6 @@ def at_once():
 
 if __name__ == '__main__':
     d.build = in_parts(d.build)
-    d.run(d.Tool('Resident Evil 2', 're2_hdpack.py', 3, 're2-texture-replacements', None, __doc__,
+    d.run(d.Tool('Resident Evil 2', 're2_hdpack.py', 4, 're2-texture-replacements', None, __doc__,
                  only=('--only', 'rooms to make, for a test: ROOM100,ROOM101')))
     at_once()
