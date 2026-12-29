@@ -1,6 +1,6 @@
 {
  "version": "0.3.2",
- "where": "build of the 0.3.2 sources with sound recording (not the kit) on a Mac mini M6 (SKYNET, macOS 27.3.1), engine kit-common-next-4 (c0a9650d), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by the pack tool version 4 from the command line, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-29. The walk went through rooms 100, 101, 102, 118, 119, 11A, 11B, 103 and 200; the script loaded its own states 10 times after failed tries. The walk of 0.3.0 ended earlier (its player died in 11B), so the two walks are not the same length. Disc 2 was not counted again (6.7 % of the draws of its first street with 0.3.0).",
+ "where": "build of the 0.3.2 sources with sound recording (not the kit) on a Mac mini M6 (SKYNET, macOS 27.3.1), engine kit-common-next-4 (c0a9650d), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by the pack tool version 4 from the command line, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-29. The walk went through rooms 100, 101, 102, 118, 119, 11A, 11B, 103 and 200; the script loaded its own states 10 times after failed tries. The walk of 0.3.0 ended earlier (its player died in 11B), so the two walks are not the same length. Disc 2: Claire's first street, on the 0.3.2 kit updated over 0.3.1, 3780 of 55949 draws (6.8 %).",
  "counter": "applied_draws",
  "scenes": {
   "title menu": [
