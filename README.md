@@ -266,6 +266,7 @@ compiled for your computer. The launcher is [recomp-ui](https://github.com/Retro
 
 - **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
 - **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
+- **[rages4calm](https://github.com/rages4calm)**: the engine correction that stops HD Textures from making characters blink (0.3.1).
 - **[OpenRE](https://github.com/IntelOrca/openre)** and **[biorand](https://github.com/IntelOrca/biorand)**: their work on the game's
   formats helped to understand its rooms. No code of theirs is used.
 

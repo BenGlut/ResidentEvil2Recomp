@@ -1,4 +1,4 @@
-psxrecomp=37c48e92 (37c48e9289681127a319c50cc1f230fd51dbfe2c) BenGlut/psxrecomp kit-common-next 042dc5e4 + HD textures: pictures copied to the screen without being drawn (RE2 rooms), and a pack that asks for its pictures at once (branch hd-copied-pictures)
+psxrecomp=17dce8d8 (17dce8d880a839829a0f0cdc8d743faa87293855) BenGlut/psxrecomp 37c48e92 + HD textures: a draw over an upload ends its picture at any draw offset (rages4calm, upstream a8b14cdc and 3922dde5), test folder of the copied-picture scene (branch resident-evil-2-20261229)
 recomp-ui=c40e9d5 (c40e9d59d172b690ccc05fec3c3f59acc91ba279) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 1 commit
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)

@@ -1,6 +1,6 @@
 {
- "version": "0.3.0",
- "where": "the macOS kit of 0.3.0 unzipped over 0.2.0 on a Mac mini M6 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by PLAY from the launcher with the tool version 3, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-28. The walk went through rooms 100, 101, 102, 118, 119, 11A and 11B; the script's player died in 11B before the typewriter; the game's memory was 524 MB at most (read every 5 s). Disc 2 (SLES-10973): Claire's pack made by PLAY from the launcher (2345 pictures, both passes) and counted in her first street.",
+ "version": "0.3.1",
+ "where": "counted on 0.3.0, not again since (the pack tool and its pictures are the same in 0.3.1): the macOS kit of 0.3.0 unzipped over 0.2.0 on a Mac mini M6 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by PLAY from the launcher with the tool version 3, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-28. The walk went through rooms 100, 101, 102, 118, 119, 11A and 11B; the script's player died in 11B before the typewriter; the game's memory was 524 MB at most (read every 5 s). Disc 2 (SLES-10973): Claire's pack made by PLAY from the launcher (2345 pictures, both passes) and counted in her first street.",
  "counter": "applied_draws",
  "scenes": {
   "title menu": [0, 1780],
