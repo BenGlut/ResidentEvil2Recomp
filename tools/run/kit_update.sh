@@ -12,6 +12,7 @@
 # HDPACK=<folder of a disc 1 HD pack>: the old version runs with HD Textures on and that pack; blink.py counts before and after the update
 # the pictures of the first street that lack the characters, and the pack must come through the update untouched.
 # In two jobs when one would be too long: "-" for the new zip sets up and plays the old version, then RESUME=1 with both zips goes on.
+# STOP=setup stops once the new version is built, when PLAY has a long job of its own (a new HD pack).
 # Heavy: tools/heavy_lock.sh re2-kitupdate tools/run/kit_update.sh <old.zip> <new.zip> work/kit-update
 set -eo pipefail
 source "$(dirname "$0")/env.sh"
@@ -88,6 +89,7 @@ if [ -n "${HDPACK:-}" ]; then
   if [ "$(packsum)" = "$(cat "$T/pack.before")" ]; then echo "HD pack: untouched by the update"; else echo "HD pack: CHANGED by the update"; fi
 fi
 echo "codegen hash, updated: $("$(find "$K/build-release" -name psxrecomp-game -type f | head -1)" --codegen-hash)"
+if [ "${STOP:-}" = setup ]; then echo "KIT UPDATE built"; exit 0; fi
 echo "== PLAY from the launcher, updated: the card save from the menu, then the old state"
 python3 tools/run/from_launcher.py "$K" updated - load.py || echo "FAILED: card save after the update"
 python3 tools/run/from_launcher.py "$K" updated-state - old_state.py,11,200 || echo "FAILED: old state after the update"     # its own launch: it starts from the title
