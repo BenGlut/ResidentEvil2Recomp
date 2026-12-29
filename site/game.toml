@@ -43,7 +43,7 @@ command = "python3 tools/assets/re2_hdpack.py \"path/to/your disc.cue\" --out bu
 ai_pass = true
 time = "about half an hour for one disc on a Mac mini M6"
 size = "about 700 MB for each disc"
-needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass"]
+needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass", "about 7 GB of memory while the pack is made (measured on a 12-core Mac mini M6)"]
 
 [[adds]]
 id = "computer"

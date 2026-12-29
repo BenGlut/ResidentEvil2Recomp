@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """from_launcher.py <kit folder> <label> <disc .cue or -> [script.py[,argument...]]...: open the game of a set-up kit as a player does,
 press PLAY in its launcher (the launcher's own script, its window hidden; a picture of it before and after), then run each script against
-the running game, and stop it. "-": no disc is given, the launcher must remember it. Sound goes to no device.
+the running game, and stop it. "-": no disc is given, the launcher must remember it. EXE=Resident_Evil_2_Claire for disc 2. Sound goes to no device.
 Heavy: a game run, tools/heavy_lock.sh. Debug port 4381."""
 import glob, os, signal, subprocess, sys, time
 
@@ -19,7 +19,7 @@ def listening():
     return subprocess.run(['lsof', '-nP', '-iTCP:4381', '-sTCP:LISTEN'], capture_output=True).returncode == 0
 
 if listening(): sys.exit('FAILED: port 4381 is in use')
-command = [f'{kit}/Resident_Evil_2_Leon', '--debug-port', '4381'] + ([] if cue == '-' else ['--disc', cue])
+command = [f'{kit}/{os.environ.get("EXE", "Resident_Evil_2_Leon")}', '--debug-port', '4381'] + ([] if cue == '-' else ['--disc', cue])
 log = open(f'{W}/logs/from-launcher-{label}.log', 'w')
 game = subprocess.Popen(command, cwd=kit, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 failed = 0

@@ -1,0 +1,34 @@
+{
+ "version": "0.3.0",
+ "where": "the macOS kit of 0.3.0 unzipped over 0.2.0 on a Mac mini M6 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), HD pack made by PLAY from the launcher with the tool version 3, both passes, tools/run/hd_count.py and tools/run/hd_tour.py, 2026-12-28. The walk went through rooms 100, 101, 102, 118, 119, 11A and 11B; the script's player died in 11B before the typewriter; the game's memory was 524 MB at most (read every 5 s). Disc 2 (SLES-10973): Claire's pack made by PLAY from the launcher (2345 pictures, both passes) and counted in her first street.",
+ "counter": "applied_draws",
+ "scenes": {
+  "title menu": [0, 1780],
+  "choice of the difficulty": [0, 2912],
+  "first street": [3780, 53421],
+  "status screen": [0, 12060],
+  "first street after the status screen": [3780, 57126],
+  "first street running": [6300, 109525],
+  "walk from the first street to room 11B": [765097, 17116496],
+  "first street (Claire, disc 2)": [3780, 56092]
+ },
+ "files": {
+  "looked_at": 637,
+  "with_pictures": 393,
+  "read_by_the_tool": 250
+ },
+ "left_out": [
+  "the title screen, the menus, the status screen, item and file pictures, maps and fonts (COMMON/DATA): not done yet",
+  "characters, enemies and weapons (PLD, PLW, EMS: the textures of the models): not done yet; in a room these are most of the draws",
+  "the door animations (COMMON/DOOR): not done yet",
+  "films (STR): shown as they are",
+  "60 places of the things one walks behind, on each disc, that are not a copy of their backdrop: the disc's own dots are kept there",
+  "with_pictures counts files with a TIM header or a backdrop; .PIX and .CPT files, which may hold more, were not decoded"
+ ],
+ "passes": {
+  "both": 4708,
+  "first_only": 0,
+  "original": 120,
+  "why": ""
+ }
+}
