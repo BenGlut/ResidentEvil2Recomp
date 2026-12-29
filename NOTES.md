@@ -88,6 +88,10 @@ while nobody moves).
 Enemies: a table of 16 pointers at `0x800C6C20`; each record has its state in bytes 4 to 8 (byte 5: 3 attacking, 5 down, 7 dead), its position
 from `+0x38` and its health (16 bits, signed) at `+0x156`.
 
+Dithering (2026-12-29, Mac mini M6, 4x, HD on): the game does not ask for it in the first street (GPU status bit 9 clear). The
+three modes (the game's own, off, fine) give pictures identical bit for bit in two views of that street and in the police hall, so
+`[video] dithering` is left as it is.
+
 ## Rooms, walls and the player
 
 `tools/run/rooms.py` reads them from the room files (`PL0/RDT` for Leon, `PL1` for Claire; 125 each). Seen in the game on disc 1

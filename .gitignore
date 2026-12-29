@@ -96,6 +96,7 @@ starvation_dump.jsonl
 /work/
 /logs/
 /remote/
+/hero/
 /saves-test/
 *.sbi
 

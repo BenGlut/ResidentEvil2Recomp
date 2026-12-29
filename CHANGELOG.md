@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.1 (not released)
+
+- With **HD Textures** on, characters and fire no longer blink. In 0.3.0 every other picture could show the room without them
+  (measured in two views of the first street, on a Mac). Newer engine; the correction is by rages4calm.
+
 ## 0.3.0 (2026-12-28)
 
 - New, off unless you turn it on: **HD Textures (from your disc)**. The rooms (backdrops, the things you walk behind, fire and
