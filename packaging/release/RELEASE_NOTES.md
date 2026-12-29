@@ -18,8 +18,8 @@ Real-ESRGAN. Characters, menus, item pictures and films are as before. OpenGL on
 - The first PLAY makes the pack: about half an hour for one disc on a Mac mini M6, longer on an older computer. It takes about
   700 MB for each disc, and making it takes up to about 7 GB of memory (measured on a 12-core Mac mini M6). Pass 2 downloads
   Real-ESRGAN once (about 50 MB).
-- Small lettering can read less well than in the original (the "NO TRUCKS" sign of the first street), and colours are a little
-  less vivid than the original's.
+- Small lettering can read less well than in the original (the "NO TRUCKS" sign of the first street).
+- Small coloured objects can lose their colour (a blue mailbox turns grey): corrected in the next version.
 
 The kit:
 
@@ -30,11 +30,16 @@ The kit:
 
 Tested on macOS (Apple Silicon), by scripts only, no person has played it yet:
 
-- The correction: pictures of the window in the first street, one after the other, with HD Textures on: characters and fire were
-  missing from every other picture before, and are on each of them after (Mac mini M6, a build from the sources).
-- Figures of 0.3.0, not measured again: twenty minutes of random play with HD Textures on at the console's speed, no gap in the
-  sound (Mac mini M4, stand-in sound device); an earlier thirty-minute run of the same kit had one short gap, 11 seconds into
-  play, cause not found.
+- The 0.3.1 kit unzipped over the public 0.3.0 (Mac mini M6, macOS 27.3.1): both programs asked to be built again, and were
+  (the two commands of **Generate & rebuild**, run from the command line). A memory card save and a save state, both made with
+  0.1.0, loaded; saves and settings stayed (the disc remembered is the last one built, and each program mounts its own).
+  The HD pack made with the pack tool of 0.3.0 was used as it was, not made again.
+- With HD Textures on, 200 pictures of the window in a row were counted while the player walked down the first street: none came
+  back without the characters.
+- Five minutes of random play with HD Textures on: the console's speed (49.7 pictures a second), no gap in the sound (stand-in
+  sound device, which read 294 of the 302 seconds).
+- Twenty minutes of random play: done with 0.3.0 (no gap on a Mac mini M4; an earlier thirty-minute run of the same kit had one
+  short gap, 11 seconds into play, cause not found), not repeated with 0.3.1.
 
 With the 0.1.0 program only: Leon from a new game in Easy mode to the first typewriter, buttons only, room by room.
 
