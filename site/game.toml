@@ -54,6 +54,10 @@ id = "disc"
 text = "One kit for both discs, and the free OpenBIOS is in it: no BIOS file to look for"
 
 [[status]]
+area = "Pictures"
+state = "The characters are drawn again at 4x. The backdrops are still the console's own pictures, 320 dots wide, so they look coarse behind them: HD backdrops are the work of the next version"
+
+[[status]]
 area = "Leon, from a new game to the first typewriter"
 state = "Played by a script in Easy mode on macOS (Apple Silicon), buttons only, room by room: after a death that room was started again (twice)"
 
