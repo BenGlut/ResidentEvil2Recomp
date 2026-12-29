@@ -2,7 +2,7 @@ Resident Evil 2 for the PlayStation, the French version (SLES-00973 and SLES-109
 
 **For adults**: a survival horror game with blood and violence.
 
-New since 0.2.0:
+New in 0.3.0, since 0.2.0:
 
 - **HD Textures (from your disc)**, off unless you turn it on in the launcher (Mods). The rooms (backdrops, the things you walk behind,
   fire and smoke) 4 times larger, made on your computer from your own disc, in two passes: a filter, then Real-ESRGAN. Characters, menus,
