@@ -2,24 +2,15 @@ Resident Evil 2 for the PlayStation, the French version (SLES-00973 and SLES-109
 
 **For adults**: a survival horror game with blood and violence.
 
-New in 0.3.2, since 0.3.1:
+New in 0.4.0, since 0.3.2:
 
-- **Corrected: with HD Textures on, small coloured things could lose their colour** (a blue mailbox turned grey).
-- **The HD pack is made again, once**, at the next PLAY: 20 to 35 minutes for each disc on a Mac mini M6.
-- Newer engine.
-- **Coming from an older version:** unzip into the same folder, replacing the files, open each program you use and click
-  **Generate & rebuild**. The program asks for it by itself. Your saves and settings stay. On macOS unzip in Terminal (see the
-  README).
+- **Default Leon and W02 in HD on disc 1**, made from your own disc, including their coupled face palette. Validated with nearest filtering.
+- **The next PLAY rebuilds older generated packs once.** HD Textures is off until turned on in Mods. Existing room pictures remain included.
+- Claire and disc 2 keep their previous room-only coverage. Other outfits, weapons, enemies, menus, item pictures and films are unchanged.
+- Source build on a MacBook Pro M1: 200 consecutive pictures linked to the actual presented buffers; five minutes moving in the police hall at 49.75 game steps/s, no new audio underrun/overflow (volume 0, no listening test); an older memory-card save loaded through the normal menu.
+- New kits, update-over-0.3.2 saves/settings and other platforms still require release trials. Earlier measurements below describe older versions.
 
-HD Textures (from your disc), new in 0.3.0, is off unless you turn it on in the launcher (Mods). The rooms (backdrops, the things
-you walk behind, fire and smoke) 4 times larger, made on your computer from your own disc, in two passes: a filter, then
-Real-ESRGAN. Characters, menus, item pictures and films are as before. OpenGL only.
-
-- The first PLAY makes the pack: 20 to 35 minutes for one disc on a Mac mini M6, longer on an older computer. It takes about
-  750 to 770 MB for each disc, and making it takes up to about 7 GB of memory (measured on a 12-core Mac mini M6). Pass 2
-  downloads Real-ESRGAN once (about 50 MB).
-- Small lettering can read less well than in the original (the "NO TRUCKS" sign of the first street).
-- The colours are a little duller than the original (4 to 7 % less saturated on six views of the first street).
+HD Textures requires OpenGL. The previous room-only pack took 20 to 35 minutes and about 750 to 770 MB per disc on a Mac mini M6; the complete 0.4.0 pack has not yet been timed. Small lettering on a few signs can read less well and room colours can be a little duller.
 
 The kit:
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """re2_hdpack.py <disc 1 cue or bin> --out <pack folder> [--ai [folder]] [--only ROOM100,ROOM101]: the DualPass HD pictures of
-Resident Evil 2, made from the player's own disc. So far the rooms: backdrops, the foreground pieces drawn over them, and the rooms' effects (fire, smoke, water).
+Resident Evil 2, made from the player's own disc: rooms, their foreground pieces and effects, plus default Leon and W02 on disc 1.
+Claire and disc 2 keep their room-only coverage. Leon/W02 were validated with nearest filtering.
 Contains no game data; what it writes does.
 
 A foreground piece (pole, sign, car) is a copy of a part of its backdrop, so its HD picture is cut out of the HD backdrop, with the
@@ -12,10 +13,12 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..', 'study')]
 import dualpass as d
 import shrink
 import re2_bss, re2_masks
+import re2_model_hdpack
 from colours_kept import chroma
 from psxfile import Disc
 
 W, H = re2_bss.W, re2_bss.H
+VERSION = 5                  # invalidate room-only packs, including launcher cache
 PART = int(os.environ.get('RE2_HD_PART', 80))        # backdrops enlarged at a time
 WORD = list(range(32769))    # one number object for each colour: a disc's backdrops are 100 million dots
 COLOURS = 255                # colours of a backdrop's picture; one entry more is left for "not drawn" in its pieces
@@ -287,6 +290,18 @@ class Step(d.Report):
         d.Report.__call__(self, low + part * (high - low), '%s (part %d of %d)' % (text, *self.which) if self.which else text, first)
 
 
+def default_models(source, say):
+    """Only disc 1's proven default Leon/W02 pair; never infer a Claire pairing."""
+    disc = Disc(source)
+    try:
+        files = {path for path, *_ in disc.files()}
+    finally:
+        disc.f.close()
+    if not any(path.startswith('PL0/RDT/') for path in files):
+        return None
+    return re2_model_hdpack.read(source, 'PL0/PLD/PL00.PLD+PL0/PLD/PL00W02.PLW', say)
+
+
 def in_parts(build):
     """dualpass.build for PART backdrops at a time: a whole disc at once held every enlarged picture in memory (13 GB)"""
     def parts(tool, a, say, tmp, pool):
@@ -295,10 +310,13 @@ def in_parts(build):
         except (OSError, ValueError, struct.error) as e: sys.exit(str(e))
         keys, new, done = list(backdrops), os.path.join(tmp, 'new'), os.path.join(tmp, 'done'); os.makedirs(done)
         cut = [keys[i:i + PART] for i in range(0, len(keys), PART)]
+        try: models = default_models(a.source, say)
+        except (OSError, ValueError, struct.error) as e: sys.exit(str(e))
+        if models is not None: cut.append(None)
         passes, notes, again = 2 if a.ai else 1, [], False
         for k, part in enumerate(cut):
             say.share, say.which = (.1 + .87 * k / len(cut), .1 + .87 * (k + 1) / len(cut)), (k + 1, len(cut))
-            tool.read = lambda *_: made(part, backdrops, pieces, drawings if k == 0 else {})
+            tool.read = (lambda *_: models) if part is None else (lambda *_: made(part, backdrops, pieces, drawings if k == 0 else {}))
             got, why, later = build(tool, a, say, tmp, pool)
             if not got: return 0, why, later
             for f in os.listdir(new): os.replace(os.path.join(new, f), os.path.join(done, f))
@@ -327,6 +345,6 @@ def at_once():
 
 if __name__ == '__main__':
     d.build = in_parts(d.build)
-    d.run(d.Tool('Resident Evil 2', 're2_hdpack.py', 4, 're2-texture-replacements', None, __doc__,
+    d.run(d.Tool('Resident Evil 2', 're2_hdpack.py', VERSION, 're2-texture-replacements', None, __doc__,
                  only=('--only', 'rooms to make, for a test: ROOM100,ROOM101')))
     at_once()

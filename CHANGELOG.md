@@ -2,6 +2,12 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.4.0 (2027-01-01)
+
+- HD Textures now includes default Leon and his W02 weapon on disc 1, made from your own disc, including the coupled face palette.
+- The next PLAY rebuilds older generated HD packs once. Claire and disc 2 keep their previous room coverage; other outfits, weapons, enemies and menus are unchanged.
+- Validated with nearest filtering on a MacBook Pro M1: 200 consecutive buffer-linked pictures, then five minutes moving in the police hall at 49.75 game steps/s with no new audio underrun or overflow (volume 0; no listening test). An older memory-card save loaded through the game menu. These are source-build measurements, not new kit tests.
+
 ## 0.3.2 (2026-12-29)
 
 - Corrected: with **HD Textures** on, small coloured things could lose their colour (a blue mailbox turned grey). Each HD

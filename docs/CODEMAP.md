@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.3.2. psxrecomp c0a9650db6; recomp-ui c40e9d59d1
+Version 0.4.0. psxrecomp 4a339cec02; recomp-ui c40e9d59d1
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |
@@ -34,6 +34,7 @@ Version 0.3.2. psxrecomp c0a9650db6; recomp-ui c40e9d59d1
 
 ## docs
 - `hd-study.md`: Where the pictures are (read from both discs on 2026-12-26; nothing seen in the running game yet)
+- `model-textures.md`: Model texture investigation for 0.4.0
 
 ## mods/plugins
 - `re2_hd_textures.cpp`: HD Textures (from your disc): before the game starts, make the texture pack with tools/assets/re2_hdpack.py from the disc the player selected, then ...
@@ -64,7 +65,11 @@ Version 0.3.2. psxrecomp c0a9650db6; recomp-ui c40e9d59d1
 - `re2_bss.py`: The rooms' backdrops of Resident Evil 2 (COMMON/BSS/ROOMnnn.BSS), decoded to the very 16-bit words the game puts in video memory: one 64 KB slot per ...
 - `re2_hdpack.py`: <disc 1 cue or bin> --out <pack folder> [--ai [folder]] [--only ROOM100,ROOM101]: the DualPass HD pictures of Resident Evil 2, made from the player's ...
 - `re2_masks.py`: the foreground pieces of Resident Evil 2's rooms (poles, signs, cars that the player walks behind).
+- `re2_model_hdpack.py`: Make one RE2 player's palette-specific model textures from the owner's disc.
+- `re2_models.py` [disc --out --select]: Read model TIMs and per-polygon palette/UV use from the owner's RE2 discs.
+- `selftest_re2_hdpack.py`: Synthetic public-pack integration checks; no game data or graphics generation.
 - `shrink.py`: make the pictures of an HD pack smaller on disk.
+- `test_re2_models.py`: Synthetic format checks for the model-texture reader; contains no game data.
 
 ## tools/run
 - `blink.py`: are the characters and the fire on every picture?
