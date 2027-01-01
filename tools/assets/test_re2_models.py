@@ -106,5 +106,30 @@ class Models(unittest.TestCase):
         self.assertEqual(len(m.scan_tims(b)), 1)
 
 
+class FirstWeapon(unittest.TestCase):
+    def test_composite_keeps_used_rgb_and_stp_words(self):
+        from re2_model_hdpack import weapon_palette
+        base = tuple(range(256))
+        weapon = tuple([0x8001, 0x1234] + [0] * 238 + [0x8001, 0x1234] + [0] * 14)
+        combined = weapon_palette(base, weapon, {0, 20, 239}, {240, 241})
+        self.assertEqual(combined[:240], base[:240])
+        self.assertEqual(combined[240:256], weapon[:16])
+        with self.assertRaises(ValueError):
+            weapon_palette(base, weapon, {240}, {240})
+        bad = list(weapon); bad[240] ^= 0x8000
+        with self.assertRaises(ValueError):
+            weapon_palette(base, bad, {0}, {240})
+
+    def test_regions_reject_a_crossing_polygon_or_wrong_page(self):
+        from re2_model_hdpack import weapon_model_regions
+        arm = dict(page=0x81, clut=481 << 6, uv=[(65, 110), (70, 111), (70, 120)])
+        gun = dict(page=0x81, clut=481 << 6, uv=[(72, 224), (100, 224), (100, 250)])
+        self.assertEqual(weapon_model_regions([arm, gun]), dict(arms=1, weapon=1))
+        crossing = dict(gun, uv=[(70, 220), (100, 224), (100, 250)])
+        for p in (crossing, dict(gun, page=0x80), dict(gun, clut=480 << 6)):
+            with self.assertRaises(ValueError):
+                weapon_model_regions([arm, p])
+
+
 if __name__ == '__main__':
     unittest.main()
