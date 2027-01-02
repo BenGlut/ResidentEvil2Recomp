@@ -53,7 +53,7 @@
    "why": ""
   }
  },
- "where": "The 0.4.0 macOS kit, unzipped over the public 0.3.2, on a Mac mini M4 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), pack made by PLAY in the launcher (pack tool version 5, 2366 pictures, both passes), tools/run/hd_count.py and tools/run/hd_tour.py, 2027-01-02. The walk reached the police hall after retries in room 103 (the player died several times); its last step, a save at the typewriter, was not confirmed. Disc 2 (rooms only): Claire's first street, pack made by PLAY (2345 pictures), 3864 of 57372 draws (6.7 %).",
+ "where": "The 0.4.0 macOS kit, unzipped over the public 0.3.2, on a Mac mini M4 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), pack made by PLAY in the launcher (pack tool version 5, 2366 pictures, both passes), tools/run/hd_count.py and tools/run/hd_tour.py, 2027-01-02. The walk reached the police hall after retries in room 103 (the player died several times); a game saved at the hall's typewriter was seen again after a restart in another run. Disc 2 (rooms only): Claire's first street, pack made by PLAY (2345 pictures), 3864 of 57372 draws (6.7 %).",
  "scenes": {
   "title menu": [
    0,
@@ -94,5 +94,16 @@
   "audio_underrun_delta": 0,
   "audio_overflow_delta": 0,
   "audio_note": "the computer's sound device at volume 0; no listening test"
+ },
+ "files": {
+  "looked_at": 637,
+  "with_pictures": 393,
+  "read_by_the_tool": 252
+ },
+ "passes": {
+  "both": 2366,
+  "first_only": 0,
+  "original": 60,
+  "why": ""
  }
 }
