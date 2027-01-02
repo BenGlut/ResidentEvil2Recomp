@@ -53,30 +53,46 @@
    "why": ""
   }
  },
- "where": "Source builds on MacBook Pro M1, OpenGL 4x, nearest filtering, disc 1; default Leon and W02 only. New kits and update-over-0.3.2 trials pending.",
+ "where": "The 0.4.0 macOS kit, unzipped over the public 0.3.2, on a Mac mini M4 (macOS 27.3.1), OpenGL at 4x, disc 1 (SLES-00973), pack made by PLAY in the launcher (pack tool version 5, 2366 pictures, both passes), tools/run/hd_count.py and tools/run/hd_tour.py, 2027-01-02. The walk reached the police hall after retries in room 103 (the player died several times); its last step, a save at the typewriter, was not confirmed. Disc 2 (rooms only): Claire's first street, pack made by PLAY (2345 pictures), 3864 of 57372 draws (6.7 %).",
  "scenes": {
+  "title menu": [
+   0,
+   1800
+  ],
+  "choice of the difficulty": [
+   0,
+   2880
+  ],
   "first street": [
-   20678,
-   53371
+   22207,
+   53822
+  ],
+  "status screen": [
+   0,
+   12060
   ],
   "first street after the status screen": [
-   13090,
-   56653
+   13560,
+   55251
   ],
   "first street running": [
-   21404,
-   109140
+   22988,
+   109857
+  ],
+  "walk from the first street to the police hall (room 200)": [
+   11054973,
+   23291001
   ]
  },
- "comparison": "167 synchronous steps with matched poses and windows; room-only counts 3780, 3780 and 6300. Applied draws are not pixel coverage. W02 cold paired window: 18928 to 19740 of the same 51396 queries with identical actor bytes at both boundaries.",
+ "comparison": "Applied draws over all texture queries, not a share of the screen: Leon's body is made of hundreds of small draws, so adding his two pictures raises the count far more than what one sees. With a pack holding only the three model pictures, 12317 HD draws in 60 frames of the idle first street, against 14837 with the full pack.",
  "validation": {
   "presentations": 200,
-  "movement_seconds": 300.1095545,
-  "vblanks_per_second": 49.7484994,
-  "sampled_positions": 138,
+  "came_back": 0,
+  "minutes": 5.3,
+  "minutes_played": 4.3,
+  "vblanks_per_second": 49.75,
   "audio_underrun_delta": 0,
   "audio_overflow_delta": 0,
-  "audio_note": "CoreAudio at volume 0; no listening test",
-  "save": "Older allocated memory-card save loaded through normal cold game menu; original and copies unchanged"
+  "audio_note": "the computer's sound device at volume 0; no listening test"
  }
 }

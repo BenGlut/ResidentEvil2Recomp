@@ -55,7 +55,7 @@ text = "One kit for both discs, and the free OpenBIOS is in it: no BIOS file to 
 
 [[status]]
 area = "Pictures"
-state = "The characters are drawn again at 4x. With HD Textures on (off unless turned on), the rooms are 4 times larger too: backdrops, the things you walk behind, fire and smoke. In 0.3.0 turning them on made characters and fire blink; corrected in 0.3.1 (seen on macOS). Up to 0.3.1 small coloured things could lose their colour; corrected in 0.3.2 (seen on macOS). 0.4.0 adds default Leon and W02 from disc 1 (nearest filtering validated on a MacBook Pro M1); Claire and disc 2 retain their previous coverage. Menus, item pictures and films are the console's own. Counted in the running game on a Mac mini M6"
+state = "The characters are drawn again at 4x. With HD Textures on (off unless turned on), the rooms are 4 times larger too: backdrops, the things you walk behind, fire and smoke. In 0.3.0 turning them on made characters and fire blink; corrected in 0.3.1 (seen on macOS). Up to 0.3.1 small coloured things could lose their colour; corrected in 0.3.2 (seen on macOS). Since 0.4.0, Leon in his default outfit and the weapon W02 are enlarged too, on disc 1 only; Claire, other outfits, weapons and enemies are not yet. Menus, item pictures and films are the console's own. Counted in the running game on a Mac mini M4"
 
 [[status]]
 area = "Leon, from a new game to the first typewriter"
@@ -71,7 +71,7 @@ state = "Full speed (49.7 of the game's 50 steps a second) in each of the nine r
 
 [[status]]
 area = "A long run without a stop"
-state = "Random buttons from new games. 0.3.2 with HD Textures on, Mac mini M6, its own sound device at volume 0, five minutes of which 3.9 with the player alive and moving: full speed, no sound gap. With a stand-in sound device: five minutes with 0.3.1 and HD Textures on, Mac mini M6: full speed, no sound gap. On a Mac mini M4: twenty minutes with 0.3.0 and HD Textures on: full speed, no sound gap; an earlier thirty-minute run of the same kit had one short gap, cause not found. Thirty minutes with 0.2.0: full speed, no sound gap. On a MacBook Pro M1 short of memory during other work: 11 short gaps"
+state = "Random buttons from new games. 0.4.0 with HD Textures on, Mac mini M4, its own sound device at volume 0, five minutes of which 4.3 with the player alive and moving: full speed, no sound gap. 0.3.2 with HD Textures on, Mac mini M6, five minutes of which 3.9 with the player alive and moving: full speed, no sound gap. With a stand-in sound device: five minutes with 0.3.1 and HD Textures on, Mac mini M6: full speed, no sound gap. On a Mac mini M4: twenty minutes with 0.3.0 and HD Textures on: full speed, no sound gap; an earlier thirty-minute run of the same kit had one short gap, cause not found. Thirty minutes with 0.2.0: full speed, no sound gap. On a MacBook Pro M1 short of memory during other work: 11 short gaps"
 
 [[status]]
 area = "Claire"
@@ -79,7 +79,7 @@ state = "A new game started and the first street walked, by a script, on an Appl
 
 [[status]]
 area = "Updating from 0.1.0"
-state = "Unzipped over the old folder on Mac minis (last: 0.3.2 over the public 0.3.1 on an M6): both programs ask to be built again; the memory card save and a save state of 0.1.0 load afterwards, and 0.3.2 makes the HD pack again at the next PLAY"
+state = "Unzipped over the old folder on Mac minis (last: 0.4.0 over the public 0.3.2 on an M4): both programs ask to be built again; the memory card save and a save state of 0.1.0 load afterwards, and 0.4.0 makes the HD pack again at the next PLAY"
 
 [[known_issues]]
 text = "No person has played it yet: only test scripts."
@@ -88,4 +88,4 @@ text = "No person has played it yet: only test scripts."
 text = "Short gaps in the sound can happen, above all when the computer is short of memory."
 
 [[known_issues]]
-text = "The HD rooms are off until turned on; default Leon and W02 on disc 1 are enlarged too (nearest filtering validated on a MacBook Pro M1); Claire, other outfits, weapons and enemies retain their previous coverage, and small lettering on a few signs reads less well, and their colours are a little duller than the original. No wide screen."
+text = "HD is off until turned on. Characters: only Leon in his default outfit and the weapon W02, on disc 1, with a small difference on screen. Small lettering on a few signs reads less well, and room colours are a little duller than the original. No wide screen."
