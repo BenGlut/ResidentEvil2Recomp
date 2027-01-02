@@ -36,6 +36,9 @@ Version 0.4.0. psxrecomp 4a339cec02; recomp-ui c40e9d59d1
 - `hd-study.md`: Where the pictures are (read from both discs on 2026-12-26; nothing seen in the running game yet)
 - `model-textures.md`: Model texture investigation for 0.4.0
 
+## docs/functions
+- `README.md`: Functions of the game
+
 ## mods/plugins
 - `re2_hd_textures.cpp`: HD Textures (from your disc): before the game starts, make the texture pack with tools/assets/re2_hdpack.py from the disc the player selected, then ...
 
