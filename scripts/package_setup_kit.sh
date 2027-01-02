@@ -85,3 +85,6 @@ if (( ${#present[@]} )); then
   echo "removed from the kit: ${present[*]}"
 fi
 
+
+# Verify the final setup payload after both executables and staged sources.
+python3 tools/strip_setup_test_data.py "${ZIP}"
